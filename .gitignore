@@ -1,0 +1,11 @@
+# Compiled Java output
+/bin/
+*.class
+
+# Local workout data
+/list.json
+
+# Operating system files and local secrets
+.DS_Store
+.env
+.env.*

@@ -1,0 +1,1 @@
+typeSearchIndex = [{"l":"All Classes and Interfaces","u":"allclasses-index.html"},{"p":"cmpt213.assignment.workoutlogstracker","l":"TextMenu"},{"p":"cmpt213.assignment.workoutlogstracker","l":"WorkoutLogItem"},{"p":"cmpt213.assignment.workoutlogstracker","l":"WorkoutLogsTracker"}];updateSearchResults();
