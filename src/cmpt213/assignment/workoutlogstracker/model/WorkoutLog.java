@@ -3,15 +3,15 @@
 // Course: CMPT 213
 // Assignment: Assignment 1
 
-package cmpt213.assignment.workoutlogstracker;
+package cmpt213.assignment.workoutlogstracker.model;
 
 import java.time.LocalDate;
 
 /**
  * Represents a single workout log item.
  */
-public class WorkoutLogItem {
-
+public abstract class WorkoutLog implements Comparable<WorkoutLog> {
+    
     private String name;
     private LocalDate date;
     private String description;
@@ -25,7 +25,7 @@ public class WorkoutLogItem {
      * @param description the description of the workout
      * @param caloriesBurned the number of calories burned during the workout
      */
-    public WorkoutLogItem(String name, LocalDate date, String description, int caloriesBurned) {
+    public WorkoutLog(String name, LocalDate date, String description, int caloriesBurned) {
         this.name = name;
         this.date = date;
         this.description = description;
@@ -80,6 +80,18 @@ public class WorkoutLogItem {
             + "\n- " + description 
             + "\n- burned " + caloriesBurned + " calories";
     
+    }
+
+    /**
+     * Compares this workout log item with another based on the date.
+     * 
+     * @param other the other workout log item to compare to
+     * @return a negative integer, zero, or a positive integer as this object's date
+     *         is before, equal to, or after the specified object's date.
+     */
+    @Override
+    public int compareTo(WorkoutLog other) {
+        return this.date.compareTo(other.date);
     }
 
 }
