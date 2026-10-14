@@ -52,7 +52,7 @@ public class YogaWorkoutLog extends WorkoutLog {
     public String toString() {
         return "Workout Log Type: Yoga\n"
                 + super.toString()
-                + "\n- lasted for " + duration.toHoursPart()
+                + "\n- lasted for " + duration.toHours()
                 + " hour(s) " + duration.toMinutesPart()
                 + " minute(s) " + duration.toSecondsPart()
                 + " second(s)";
