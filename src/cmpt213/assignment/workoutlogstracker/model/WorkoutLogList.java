@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.lang.reflect.Type;
+import java.time.DateTimeException;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -259,7 +260,7 @@ public boolean loadWorkoutItems() {
         }
 
         return true;
-    } catch (IOException | JsonParseException e) {
+    } catch (IOException | JsonParseException | DateTimeException e) {
         return false;
     }
 }
