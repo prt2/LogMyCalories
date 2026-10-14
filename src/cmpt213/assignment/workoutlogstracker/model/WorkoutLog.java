@@ -1,7 +1,7 @@
 // Name: Pal Rohit Tilva
 // Student ID: 301578957
 // Course: CMPT 213
-// Assignment: Assignment 1
+// Assignment: Assignment 2
 
 package cmpt213.assignment.workoutlogstracker.model;
 
@@ -11,7 +11,7 @@ import java.time.LocalDate;
  * Represents a single workout log item.
  */
 public abstract class WorkoutLog implements Comparable<WorkoutLog> {
-    
+
     private String name;
     private LocalDate date;
     private String description;
