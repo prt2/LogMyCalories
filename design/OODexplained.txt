@@ -1,0 +1,20 @@
+CMPT 213 - Assignment 2
+OOD Explanation
+
+------------------------
+1. Adding a Workout Log
+------------------------
+When the user adds a workout, `TextMenu` collects and validates the details. 
+It then calls `WorkoutLogFactory` to create the correct workout type (AMRAP, Named, or Yoga). 
+The new workout is added to `WorkoutLogList`.
+This design separates user input, object creation, and list management. 
+All three workout types inherit common fields from `WorkoutLog`, which avoids repeated code and makes it easier to add new workout types later.
+
+------------------------------------
+2. Saving and Loading Workout Logs
+------------------------------------
+When the application starts, `WorkoutLogsTracker` calls `WorkoutLogList` to load saved workouts from `list.json`. 
+When the user exits, it calls the same class to save the updated list.
+`WorkoutLogList` uses Gson and `RuntimeTypeAdapterFactory` to preserve each workout's type and details when saving and loading.
+This keeps file handling separate from the menu and avoids repeating the save/load logic for each workout type. 
+It also keeps the main class simple and makes the code easier to maintain.
