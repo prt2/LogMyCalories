@@ -20,9 +20,9 @@ public abstract class WorkoutLog implements Comparable<WorkoutLog> {
     /**
      * Constructor to initialize the workout log item with given details.
      *
-     * @param name the name of the workout, cannot be empty
-     * @param date the date of the workout
-     * @param description the description of the workout
+     * @param name           the name of the workout, cannot be empty
+     * @param date           the date of the workout
+     * @param description    the description of the workout
      * @param caloriesBurned the number of calories burned during the workout
      */
     public WorkoutLog(String name, LocalDate date, String description, int caloriesBurned) {
@@ -75,11 +75,11 @@ public abstract class WorkoutLog implements Comparable<WorkoutLog> {
      */
     @Override
     public String toString() {
-        return name 
-            + "\n- logged on " + date 
-            + "\n- " + description 
-            + "\n- burned " + caloriesBurned + " calories";
-    
+        return name
+                + "\n- logged on " + date
+                + "\n- " + description
+                + "\n- burned " + caloriesBurned + " calories";
+
     }
 
     /**

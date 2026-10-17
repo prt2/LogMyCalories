@@ -24,6 +24,8 @@ public class WorkoutLogsTracker {
 
         if (!workoutItems.loadWorkoutItems()) {
             System.out.println("Error: could not load workout items.");
+            System.out.println("Exiting to prevent overwriting saved data.");
+            return;
         }
 
         TextMenu menu = new TextMenu("Workout Logs Tracker", workoutItems);

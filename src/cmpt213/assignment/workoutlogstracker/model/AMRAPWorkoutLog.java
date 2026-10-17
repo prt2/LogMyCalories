@@ -17,15 +17,15 @@ public class AMRAPWorkoutLog extends WorkoutLog {
     /**
      * Creates an AMRAP workout log.
      *
-     * @param name the name of the workout
-     * @param date the date of the workout
-     * @param description the workout description
+     * @param name           the name of the workout
+     * @param date           the date of the workout
+     * @param description    the workout description
      * @param caloriesBurned calories burned during the workout
-     * @param reps number of repetitions, must be non-negative
+     * @param reps           number of repetitions, must be non-negative
      */
     public AMRAPWorkoutLog(String name, LocalDate date,
-                           String description, int caloriesBurned,
-                           int reps) {
+            String description, int caloriesBurned,
+            int reps) {
 
         super(name, date, description, caloriesBurned);
 

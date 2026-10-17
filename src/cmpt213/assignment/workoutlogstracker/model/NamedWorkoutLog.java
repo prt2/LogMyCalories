@@ -17,15 +17,15 @@ public class NamedWorkoutLog extends WorkoutLog {
     /**
      * Creates a named workout log.
      *
-     * @param name the name of the workout
-     * @param date the workout date
-     * @param description the workout description
+     * @param name           the name of the workout
+     * @param date           the workout date
+     * @param description    the workout description
      * @param caloriesBurned calories burned during the workout
-     * @param knownName the known name of the workout
+     * @param knownName      the known name of the workout
      */
     public NamedWorkoutLog(String name, LocalDate date,
-                           String description, int caloriesBurned,
-                           String knownName) {
+            String description, int caloriesBurned,
+            String knownName) {
 
         super(name, date, description, caloriesBurned);
 

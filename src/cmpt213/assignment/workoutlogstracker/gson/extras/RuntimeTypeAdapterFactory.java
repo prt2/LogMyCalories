@@ -37,88 +37,97 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Adapts values whose runtime type may differ from their declaration type. This is necessary when a
- * field's type is not the same type that GSON should create when deserializing that field. For
+ * Adapts values whose runtime type may differ from their declaration type. This
+ * is necessary when a
+ * field's type is not the same type that GSON should create when deserializing
+ * that field. For
  * example, consider these types:
  *
  * <pre>{@code
  * abstract class Shape {
- *   int x;
- *   int y;
+ * int x;
+ * int y;
  * }
  * class Circle extends Shape {
- *   int radius;
+ * int radius;
  * }
  * class Rectangle extends Shape {
- *   int width;
- *   int height;
+ * int width;
+ * int height;
  * }
  * class Diamond extends Shape {
- *   int width;
- *   int height;
+ * int width;
+ * int height;
  * }
  * class Drawing {
- *   Shape bottomShape;
- *   Shape topShape;
+ * Shape bottomShape;
+ * Shape topShape;
  * }
  * }</pre>
  *
- * <p>Without additional type information, the serialized JSON is ambiguous. Is the bottom shape in
+ * <p>Without additional type information, the serialized JSON is ambiguous. Is
+ * the bottom shape in
  * this drawing a rectangle or a diamond?
  *
  * <pre>{@code
  * {
- *   "bottomShape": {
- *     "width": 10,
- *     "height": 5,
- *     "x": 0,
- *     "y": 0
- *   },
- *   "topShape": {
- *     "radius": 2,
- *     "x": 4,
- *     "y": 1
- *   }
+ * "bottomShape": {
+ * "width": 10,
+ * "height": 5,
+ * "x": 0,
+ * "y": 0
+ * },
+ * "topShape": {
+ * "radius": 2,
+ * "x": 4,
+ * "y": 1
+ * }
  * }
  * }</pre>
  *
- * This class addresses this problem by adding type information to the serialized JSON and honoring
+ * This class addresses this problem by adding type information to the
+ * serialized JSON and honoring
  * that type information when the JSON is deserialized:
  *
  * <pre>{@code
  * {
- *   "bottomShape": {
- *     "type": "Diamond",
- *     "width": 10,
- *     "height": 5,
- *     "x": 0,
- *     "y": 0
- *   },
- *   "topShape": {
- *     "type": "Circle",
- *     "radius": 2,
- *     "x": 4,
- *     "y": 1
- *   }
+ * "bottomShape": {
+ * "type": "Diamond",
+ * "width": 10,
+ * "height": 5,
+ * "x": 0,
+ * "y": 0
+ * },
+ * "topShape": {
+ * "type": "Circle",
+ * "radius": 2,
+ * "x": 4,
+ * "y": 1
+ * }
  * }
  * }</pre>
  *
- * Both the type field name ({@code "type"}) and the type labels ({@code "Rectangle"}) are
+ * Both the type field name ({@code "type"}) and the type labels ({@code
+ * "Rectangle"}) are
  * configurable.
  *
  * <h2>Registering Types</h2>
  *
- * Create a {@code RuntimeTypeAdapterFactory} by passing the base type and type field name to the
- * {@link #of} factory method. If you don't supply an explicit type field name, {@code "type"} will
+ * Create a {@code RuntimeTypeAdapterFactory} by passing the base type and type
+ * field name to the
+ * {@link #of} factory method. If you don't supply an explicit type field name,
+ * {@code "type"} will
  * be used.
  *
  * <pre>{@code
  * RuntimeTypeAdapterFactory<Shape> shapeAdapterFactory
- *     = RuntimeTypeAdapterFactory.of(Shape.class, "type");
+ * = RuntimeTypeAdapterFactory.of(Shape.class, "type");
  * }</pre>
  *
- * Next register all of your subtypes. Every subtype must be explicitly registered. This protects
- * your application from injection attacks. If you don't supply an explicit type label, the type's
+ * Next register all of your subtypes. Every subtype must be explicitly
+ * registered. This protects
+ * your application from injection attacks. If you don't supply an explicit type
+ * label, the type's
  * simple name will be used.
  *
  * <pre>{@code
@@ -127,26 +136,29 @@ import java.util.Map;
  * shapeAdapterFactory.registerSubtype(Diamond.class, "Diamond");
  * }</pre>
  *
- * Finally, register the type adapter factory in your application's GSON builder:
+ * Finally, register the type adapter factory in your application's GSON
+ * builder:
  *
  * <pre>{@code
  * Gson gson = new GsonBuilder()
- *     .registerTypeAdapterFactory(shapeAdapterFactory)
- *     .create();
+ * .registerTypeAdapterFactory(shapeAdapterFactory)
+ * .create();
  * }</pre>
  *
  * Like {@code GsonBuilder}, this API supports chaining:
  *
  * <pre>{@code
- * RuntimeTypeAdapterFactory<Shape> shapeAdapterFactory = RuntimeTypeAdapterFactory.of(Shape.class)
- *     .registerSubtype(Rectangle.class)
- *     .registerSubtype(Circle.class)
- *     .registerSubtype(Diamond.class);
+ * RuntimeTypeAdapterFactory<Shape> shapeAdapterFactory =
+ * RuntimeTypeAdapterFactory.of(Shape.class)
+ * .registerSubtype(Rectangle.class)
+ * .registerSubtype(Circle.class)
+ * .registerSubtype(Diamond.class);
  * }</pre>
  *
  * <h2>Serialization and deserialization</h2>
  *
- * In order to serialize and deserialize a polymorphic object, you must specify the base type
+ * In order to serialize and deserialize a polymorphic object, you must specify
+ * the base type
  * explicitly.
  *
  * <pre>{@code
@@ -178,10 +190,12 @@ public final class RuntimeTypeAdapterFactory<T> implements TypeAdapterFactory {
   }
 
   /**
-   * Creates a new runtime type adapter for {@code baseType} using {@code typeFieldName} as the type
+   * Creates a new runtime type adapter for {@code baseType} using
+   * {@code typeFieldName} as the type
    * field name. Type field names are case sensitive.
    *
-   * @param maintainType true if the type field should be included in deserialized objects
+   * @param maintainType true if the type field should be included in deserialized
+   *                     objects
    */
   public static <T> RuntimeTypeAdapterFactory<T> of(
       Class<T> baseType, String typeFieldName, boolean maintainType) {
@@ -189,7 +203,8 @@ public final class RuntimeTypeAdapterFactory<T> implements TypeAdapterFactory {
   }
 
   /**
-   * Creates a new runtime type adapter for {@code baseType} using {@code typeFieldName} as the type
+   * Creates a new runtime type adapter for {@code baseType} using
+   * {@code typeFieldName} as the type
    * field name. Type field names are case sensitive.
    */
   public static <T> RuntimeTypeAdapterFactory<T> of(Class<T> baseType, String typeFieldName) {
@@ -197,7 +212,8 @@ public final class RuntimeTypeAdapterFactory<T> implements TypeAdapterFactory {
   }
 
   /**
-   * Creates a new runtime type adapter for {@code baseType} using {@code "type"} as the type field
+   * Creates a new runtime type adapter for {@code baseType} using {@code "type"}
+   * as the type field
    * name.
    */
   public static <T> RuntimeTypeAdapterFactory<T> of(Class<T> baseType) {
@@ -205,7 +221,8 @@ public final class RuntimeTypeAdapterFactory<T> implements TypeAdapterFactory {
   }
 
   /**
-   * Ensures that this factory will handle not just the given {@code baseType}, but any subtype of
+   * Ensures that this factory will handle not just the given {@code baseType},
+   * but any subtype of
    * that type.
    */
   @CanIgnoreReturnValue
@@ -215,10 +232,12 @@ public final class RuntimeTypeAdapterFactory<T> implements TypeAdapterFactory {
   }
 
   /**
-   * Registers {@code type} identified by {@code label}. Labels are case sensitive.
+   * Registers {@code type} identified by {@code label}. Labels are case
+   * sensitive.
    *
-   * @throws IllegalArgumentException if either {@code type} or {@code label} have already been
-   *     registered on this type adapter.
+   * @throws IllegalArgumentException if either {@code type} or {@code label} have
+   *                                  already been
+   *                                  registered on this type adapter.
    */
   @CanIgnoreReturnValue
   public RuntimeTypeAdapterFactory<T> registerSubtype(Class<? extends T> type, String label) {
@@ -234,11 +253,13 @@ public final class RuntimeTypeAdapterFactory<T> implements TypeAdapterFactory {
   }
 
   /**
-   * Registers {@code type} identified by its {@link Class#getSimpleName simple name}. Labels are
+   * Registers {@code type} identified by its {@link Class#getSimpleName simple
+   * name}. Labels are
    * case sensitive.
    *
-   * @throws IllegalArgumentException if either {@code type} or its simple name have already been
-   *     registered on this type adapter.
+   * @throws IllegalArgumentException if either {@code type} or its simple name
+   *                                  have already been
+   *                                  registered on this type adapter.
    */
   @CanIgnoreReturnValue
   public RuntimeTypeAdapterFactory<T> registerSubtype(Class<? extends T> type) {
@@ -251,8 +272,7 @@ public final class RuntimeTypeAdapterFactory<T> implements TypeAdapterFactory {
       return null;
     }
     Class<?> rawType = type.getRawType();
-    boolean handle =
-        recognizeSubtypes ? baseType.isAssignableFrom(rawType) : baseType.equals(rawType);
+    boolean handle = recognizeSubtypes ? baseType.isAssignableFrom(rawType) : baseType.equals(rawType);
     if (!handle) {
       return null;
     }

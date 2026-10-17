@@ -13,57 +13,57 @@ import java.time.Duration;
  */
 public class WorkoutLogFactory {
 
-    /**
-     * Creates an AMRAP workout log.
-     *
-     * @param name the workout name
-     * @param date the workout date
-     * @param description the workout description
-     * @param caloriesBurned calories burned
-     * @param reps number of repetitions
-     * @return a new AMRAP workout log
-     */
-    public static WorkoutLog getInstance(
-            String name, LocalDate date,
-            String description, int caloriesBurned, int reps) {
+        /**
+         * Creates an AMRAP workout log.
+         *
+         * @param name           the workout name
+         * @param date           the workout date
+         * @param description    the workout description
+         * @param caloriesBurned calories burned
+         * @param reps           number of repetitions
+         * @return a new AMRAP workout log
+         */
+        public static WorkoutLog getInstance(
+                        String name, LocalDate date,
+                        String description, int caloriesBurned, int reps) {
 
-        return new AMRAPWorkoutLog(
-                name, date, description, caloriesBurned, reps);
-    }
+                return new AMRAPWorkoutLog(
+                                name, date, description, caloriesBurned, reps);
+        }
 
-    /**
-     * Creates a named workout log.
-     *
-     * @param name the workout name
-     * @param date the workout date
-     * @param description the workout description
-     * @param caloriesBurned calories burned
-     * @param knownName the known name of the workout
-     * @return a new named workout log
-     */
-    public static WorkoutLog getInstance(
-            String name, LocalDate date,
-            String description, int caloriesBurned, String knownName) {
+        /**
+         * Creates a named workout log.
+         *
+         * @param name           the workout name
+         * @param date           the workout date
+         * @param description    the workout description
+         * @param caloriesBurned calories burned
+         * @param knownName      the known name of the workout
+         * @return a new named workout log
+         */
+        public static WorkoutLog getInstance(
+                        String name, LocalDate date,
+                        String description, int caloriesBurned, String knownName) {
 
-        return new NamedWorkoutLog(
-                name, date, description, caloriesBurned, knownName);
-    }
+                return new NamedWorkoutLog(
+                                name, date, description, caloriesBurned, knownName);
+        }
 
-    /**
-     * Creates a yoga workout log.
-     *
-     * @param name the workout name
-     * @param date the workout date
-     * @param description the workout description
-     * @param caloriesBurned calories burned
-     * @param duration the yoga session duration
-     * @return a new yoga workout log
-     */
-    public static WorkoutLog getInstance(
-            String name, LocalDate date,
-            String description, int caloriesBurned, Duration duration) {
+        /**
+         * Creates a yoga workout log.
+         *
+         * @param name           the workout name
+         * @param date           the workout date
+         * @param description    the workout description
+         * @param caloriesBurned calories burned
+         * @param duration       the yoga session duration
+         * @return a new yoga workout log
+         */
+        public static WorkoutLog getInstance(
+                        String name, LocalDate date,
+                        String description, int caloriesBurned, Duration duration) {
 
-        return new YogaWorkoutLog(
-                name, date, description, caloriesBurned, duration);
-    }
+                return new YogaWorkoutLog(
+                                name, date, description, caloriesBurned, duration);
+        }
 }

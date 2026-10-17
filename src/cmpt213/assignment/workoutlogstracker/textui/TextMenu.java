@@ -38,7 +38,6 @@ public class TextMenu {
         return title;
     }
 
-
     /**
      * Method to print the menu options
      */
@@ -47,7 +46,6 @@ public class TextMenu {
         int bannerWidth = title.length() + 4;
 
         System.out.println();
-
 
         for (int i = 0; i < bannerWidth; i++) {
             System.out.print("#");
@@ -61,7 +59,7 @@ public class TextMenu {
         System.out.println();
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy MMM dd");
-        
+
         System.out.println("Today is: " + LocalDate.now().format(formatter));
 
         for (int i = 0; i < menuOptions.length; i++) {
@@ -176,20 +174,20 @@ public class TextMenu {
     /**
      * Constructor to initialize the text menu with a title.
      *
-     * @param title the title of the menu, cannot be empty
+     * @param title       the title of the menu, cannot be empty
      * @param workoutList the list of workout items
      */
     public TextMenu(String title, WorkoutLogList workoutList) {
         this.title = title;
         this.workoutList = workoutList;
         this.menuOptions = new String[] {
-            "List all items",
-            "Add an item",
-            "Remove an item",
-            "List items by calories burned",
-            "Show calories summary",
-            "List all items of the same type",
-            "Exit"
+                "List all items",
+                "Add an item",
+                "Remove an item",
+                "List items by calories burned",
+                "Show calories summary",
+                "List all items of the same type",
+                "Exit"
         };
         this.scanner = new Scanner(System.in);
     }

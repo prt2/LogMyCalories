@@ -2,6 +2,7 @@
 // Student ID: 301578957
 // Course: CMPT 213
 // Assignment: Assignment 2
+
 package cmpt213.assignment.workoutlogstracker.model;
 
 import java.time.Duration;
@@ -17,15 +18,15 @@ public class YogaWorkoutLog extends WorkoutLog {
     /**
      * Creates a yoga workout log.
      *
-     * @param name the name of the workout
-     * @param date the date of the workout
-     * @param description the workout description
+     * @param name           the name of the workout
+     * @param date           the date of the workout
+     * @param description    the workout description
      * @param caloriesBurned calories burned during the workout
-     * @param duration the duration of the yoga session
+     * @param duration       the duration of the yoga session
      */
     public YogaWorkoutLog(String name, LocalDate date,
-                          String description, int caloriesBurned,
-                          Duration duration) {
+            String description, int caloriesBurned,
+            Duration duration) {
 
         super(name, date, description, caloriesBurned);
 
