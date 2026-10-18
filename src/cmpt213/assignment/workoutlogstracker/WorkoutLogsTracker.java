@@ -19,32 +19,27 @@ public class WorkoutLogsTracker {
      * @param args command-line arguments (not used)
      */
     public static void main(String[] args) {
-
         WorkoutLogList workoutItems = new WorkoutLogList();
+        TextMenu menu = new TextMenu("Workout Logs Tracker", workoutItems);
 
         if (!workoutItems.loadWorkoutItems()) {
-            System.out.println("Error: could not load workout items.");
-            System.out.println("Exiting to prevent overwriting saved data.");
+            menu.showLoadError();
             return;
         }
 
-        TextMenu menu = new TextMenu("Workout Logs Tracker", workoutItems);
-
         while (true) {
-
             menu.printMenuOptions();
 
             int choice = menu.readUserInput();
 
             if (menu.handleUserChoice(choice)) {
-                System.out.println("Saving the list to ./list.json...");
+                menu.showSavingMessage();
 
                 if (!workoutItems.saveWorkoutItems()) {
-                    System.out.println("Error: could not save workout items.");
+                    menu.showSaveError();
                 }
 
-                System.out.println();
-                System.out.println("Thanks for using " + menu.getTitle() + "!");
+                menu.showGoodbye();
                 return;
             }
         }

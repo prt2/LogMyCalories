@@ -378,4 +378,34 @@ public class TextMenu {
         }
         displayWorkoutItems(workoutItems);
     }
+
+    /**
+     * Displays an error when workout logs cannot be loaded.
+     */
+    public void showLoadError() {
+        System.out.println("Error: could not load workout items.");
+        System.out.println("Exiting to prevent overwriting saved data.");
+    }
+
+    /**
+     * Displays a message before saving workout logs.
+     */
+    public void showSavingMessage() {
+        System.out.println("Saving the list to ./list.json...");
+    }
+
+    /**
+     * Displays an error when workout logs cannot be saved.
+     */
+    public void showSaveError() {
+        System.out.println("Error: could not save workout items.");
+    }
+
+    /**
+     * Displays the goodbye message.
+     */
+    public void showGoodbye() {
+        System.out.println();
+        System.out.println("Thanks for using " + title + "!");
+    }
 }
