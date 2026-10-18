@@ -8,7 +8,8 @@ Use Case 1: List All Items
 Steps:
 1. User selects option 1.
 2. Application sorts workouts by date (oldest first).
-3. Application lists each workout's number, type, name, date, description, calories burned, and extra details.
+3. Application lists each workout's number, type, name, date, description, calories burned, 
+   and extra details.
 4. Main menu reappears.
 
 Possible Variants:
