@@ -12,11 +12,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Scanner;
 
+import cmpt213.assignment.workoutlogstracker.control.WorkoutLogList;
 import cmpt213.assignment.workoutlogstracker.model.AMRAPWorkoutLog;
 import cmpt213.assignment.workoutlogstracker.model.NamedWorkoutLog;
 import cmpt213.assignment.workoutlogstracker.model.WorkoutLog;
 import cmpt213.assignment.workoutlogstracker.model.WorkoutLogFactory;
-import cmpt213.assignment.workoutlogstracker.model.WorkoutLogList;
 import cmpt213.assignment.workoutlogstracker.model.YogaWorkoutLog;
 
 /**

@@ -3,7 +3,7 @@
 // Course: CMPT 213
 // Assignment: Assignment 2
 
-package cmpt213.assignment.workoutlogstracker.model;
+package cmpt213.assignment.workoutlogstracker.control;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -28,6 +28,11 @@ import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 
 import cmpt213.assignment.workoutlogstracker.gson.extras.RuntimeTypeAdapterFactory;
+
+import cmpt213.assignment.workoutlogstracker.model.WorkoutLog;
+import cmpt213.assignment.workoutlogstracker.model.AMRAPWorkoutLog;
+import cmpt213.assignment.workoutlogstracker.model.NamedWorkoutLog;
+import cmpt213.assignment.workoutlogstracker.model.YogaWorkoutLog;
 
 /**
  * Manages a collection of workout logs and provides
@@ -170,8 +175,7 @@ public class WorkoutLogList {
      * @return the configured Gson object
      */
     private Gson createGson() {
-        RuntimeTypeAdapterFactory<WorkoutLog> typeAdapter = 
-            RuntimeTypeAdapterFactory.of(WorkoutLog.class, "type")
+        RuntimeTypeAdapterFactory<WorkoutLog> typeAdapter = RuntimeTypeAdapterFactory.of(WorkoutLog.class, "type")
                 .registerSubtype(AMRAPWorkoutLog.class, "AMRAP")
                 .registerSubtype(NamedWorkoutLog.class, "Named")
                 .registerSubtype(YogaWorkoutLog.class, "Yoga");
