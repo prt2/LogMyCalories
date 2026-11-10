@@ -18,15 +18,43 @@ public abstract class WorkoutLog implements Comparable<WorkoutLog> {
     private int caloriesBurned;
 
     /**
-     * Constructor to initialize the workout log item with given details.
+     * Creates a workout log with validated information.
      *
-     * @param name           the name of the workout, cannot be empty
-     * @param date           the date of the workout
-     * @param description    the description of the workout
-     * @param caloriesBurned the number of calories burned during the workout
+     * @param name           the name of the workout
+     * @param date           the workout date
+     * @param description    the workout description
+     * @param caloriesBurned calories burned during the workout
+     * @throws IllegalArgumentException if any required value is invalid
      */
-    public WorkoutLog(String name, LocalDate date, String description, int caloriesBurned) {
-        this.name = name;
+    public WorkoutLog(String name, LocalDate date,
+            String description, int caloriesBurned) {
+
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Workout name cannot be empty.");
+        }
+
+        if (date == null || date.getYear() < 1900) {
+            throw new IllegalArgumentException(
+                    "Workout date must be from 1900 onwards.");
+        }
+
+        if (description == null) {
+            throw new IllegalArgumentException(
+                    "Workout description cannot be null.");
+        }
+
+        if (description.contains("\n") || description.contains("\r")) {
+            throw new IllegalArgumentException(
+                    "Workout description must be a single line.");
+        }
+
+        if (caloriesBurned < 0) {
+            throw new IllegalArgumentException(
+                    "Calories burned cannot be negative.");
+        }
+
+        this.name = name.trim();
         this.date = date;
         this.description = description;
         this.caloriesBurned = caloriesBurned;

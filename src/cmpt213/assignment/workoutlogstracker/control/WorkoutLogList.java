@@ -6,7 +6,6 @@
 package cmpt213.assignment.workoutlogstracker.control;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
@@ -72,29 +71,39 @@ public class WorkoutLogList {
     }
 
     /**
+     * Removes the specified workout from the collection.
+     *
+     * @param workout the workout to remove
+     */
+    public void removeWorkout(WorkoutLog workout) {
+        workouts.remove(workout);
+    }
+
+    /**
      * Returns workouts sorted by date, oldest first.
      *
      * @return a chronologically sorted list
      */
     public List<WorkoutLog> getWorkoutsByDate() {
-        List<WorkoutLog> sorted = new ArrayList<>(workouts);
-        Collections.sort(sorted);
-        return sorted;
+        return workouts.stream()
+                .sorted()
+                .toList();
     }
 
     /**
-     * Returns workouts sorted by calories burned, lowest first.
+     * Returns workouts sorted by calories burned in ascending order.
      *
-     * @return a list sorted by calories
+     * @return a list of workouts sorted by calories burned
      */
     public List<WorkoutLog> getWorkoutsByCalories() {
-        List<WorkoutLog> sorted = new ArrayList<>(workouts);
-        sorted.sort(Comparator.comparingInt(WorkoutLog::getCaloriesBurned));
-        return sorted;
+        return workouts.stream()
+                .sorted(Comparator.comparingInt(
+                        WorkoutLog::getCaloriesBurned))
+                .toList();
     }
 
     /**
-     * Returns all workouts of the specified type, sorted by date.
+     * Returns workouts of a specified type, sorted by date.
      *
      * @param type the workout subclass to filter by
      * @return matching workouts in chronological order
@@ -102,30 +111,21 @@ public class WorkoutLogList {
     public List<WorkoutLog> getWorkoutsByType(
             Class<? extends WorkoutLog> type) {
 
-        List<WorkoutLog> filtered = new ArrayList<>();
-
-        for (WorkoutLog workout : getWorkoutsByDate()) {
-            if (type.isInstance(workout)) {
-                filtered.add(workout);
-            }
-        }
-
-        return filtered;
+        return workouts.stream()
+                .filter(type::isInstance)
+                .sorted()
+                .toList();
     }
 
     /**
-     * Calculates total calories burned across all workouts.
+     * Calculates the total calories burned across all workouts.
      *
      * @return total calories burned
      */
     public int getTotalCalories() {
-        int total = 0;
-
-        for (WorkoutLog workout : workouts) {
-            total += workout.getCaloriesBurned();
-        }
-
-        return total;
+        return workouts.stream()
+                .mapToInt(WorkoutLog::getCaloriesBurned)
+                .sum();
     }
 
     /**
