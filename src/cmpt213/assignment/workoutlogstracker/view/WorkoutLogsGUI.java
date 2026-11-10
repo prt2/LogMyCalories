@@ -14,6 +14,16 @@ import javax.swing.JScrollPane;
 
 import cmpt213.assignment.workoutlogstracker.control.WorkoutLogList;
 
+import java.awt.Component;
+import java.awt.Dimension;
+import java.util.List;
+
+import javax.swing.Box;
+import javax.swing.JOptionPane;
+import javax.swing.JTextArea;
+
+import cmpt213.assignment.workoutlogstracker.model.WorkoutLog;
+
 /**
  * Represents the graphical user interface for the
  * Workout Logs Tracker application.
@@ -48,6 +58,18 @@ public class WorkoutLogsGUI extends JFrame {
         createWorkoutPanel();
         createBottomPanel();
 
+        if (!workoutList.loadWorkoutItems()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Could not load workout logs.",
+                    "Loading Error",
+                    JOptionPane.ERROR_MESSAGE);
+            dispose();
+            return;
+        }
+
+        showAllWorkouts();
+
         setVisible(true);
     }
 
@@ -63,6 +85,8 @@ public class WorkoutLogsGUI extends JFrame {
         JPanel operationPanel = new JPanel(new FlowLayout());
 
         allButton = new JButton("All");
+        allButton.addActionListener(e -> showAllWorkouts());
+
         caloriesButton = new JButton("By Calories");
         summaryButton = new JButton("Calories Summary");
 
@@ -121,5 +145,73 @@ public class WorkoutLogsGUI extends JFrame {
         bottomPanel.add(addButton);
 
         add(bottomPanel, BorderLayout.SOUTH);
+    }
+
+    /**
+     * Creates a panel displaying the details of a workout.
+     *
+     * @param workout    the workout to display
+     * @param itemNumber the number of the workout in the list
+     * @return the panel containing the workout details
+     */
+    private JPanel createWorkoutCard(
+            WorkoutLog workout, int itemNumber) {
+
+        JPanel card = new JPanel(new BorderLayout());
+
+        card.setBorder(BorderFactory.createTitledBorder(
+                "Workout Log #" + itemNumber));
+
+        JTextArea details = new JTextArea(workout.toString());
+        details.setEditable(false);
+        details.setLineWrap(true);
+        details.setWrapStyleWord(true);
+        details.setOpaque(false);
+
+        details.setBorder(
+                BorderFactory.createEmptyBorder(5, 10, 5, 10));
+
+        card.add(details, BorderLayout.CENTER);
+
+        card.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        card.setMaximumSize(new Dimension(
+                Integer.MAX_VALUE, 180));
+
+        return card;
+    }
+
+    /**
+     * Displays the given workout logs in the scrollable panel.
+     *
+     * @param workouts the workouts to display
+     */
+    private void displayWorkouts(List<WorkoutLog> workouts) {
+
+        workoutPanel.removeAll();
+
+        if (workouts.isEmpty()) {
+            JLabel emptyLabel = new JLabel("No items to show.");
+            emptyLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+            workoutPanel.add(emptyLabel);
+        } else {
+            for (int i = 0; i < workouts.size(); i++) {
+                JPanel card = createWorkoutCard(
+                        workouts.get(i), i + 1);
+
+                workoutPanel.add(card);
+                workoutPanel.add(Box.createVerticalStrut(10));
+            }
+        }
+
+        workoutPanel.revalidate();
+        workoutPanel.repaint();
+    }
+
+    /**
+     * Displays all workout logs in chronological order.
+     */
+    private void showAllWorkouts() {
+        displayWorkouts(workoutList.getWorkoutsByDate());
     }
 }
