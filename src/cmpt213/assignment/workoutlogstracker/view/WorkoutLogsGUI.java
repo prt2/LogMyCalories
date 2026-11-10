@@ -24,6 +24,10 @@ import javax.swing.JTextArea;
 
 import cmpt213.assignment.workoutlogstracker.model.WorkoutLog;
 
+import cmpt213.assignment.workoutlogstracker.model.AMRAPWorkoutLog;
+import cmpt213.assignment.workoutlogstracker.model.NamedWorkoutLog;
+import cmpt213.assignment.workoutlogstracker.model.YogaWorkoutLog;
+
 /**
  * Represents the graphical user interface for the
  * Workout Logs Tracker application.
@@ -102,8 +106,13 @@ public class WorkoutLogsGUI extends JFrame {
 
         filterPanel.add(new JLabel("Filter by type:"));
         filterPanel.add(amrapButton);
+        amrapButton.addActionListener(e -> showWorkoutsByType(AMRAPWorkoutLog.class));
+
         filterPanel.add(namedButton);
+        namedButton.addActionListener(e -> showWorkoutsByType(NamedWorkoutLog.class));
+
         filterPanel.add(yogaButton);
+        yogaButton.addActionListener(e -> showWorkoutsByType(YogaWorkoutLog.class));
 
         navigationPanel.add(operationPanel);
         navigationPanel.add(filterPanel);
@@ -214,4 +223,16 @@ public class WorkoutLogsGUI extends JFrame {
     private void showAllWorkouts() {
         displayWorkouts(workoutList.getWorkoutsByDate());
     }
+
+    /**
+     * Displays workouts of the specified type in chronological order.
+     *
+     * @param type the workout type to display
+     */
+    private void showWorkoutsByType(
+            Class<? extends WorkoutLog> type) {
+
+        displayWorkouts(workoutList.getWorkoutsByType(type));
+    }
+
 }
