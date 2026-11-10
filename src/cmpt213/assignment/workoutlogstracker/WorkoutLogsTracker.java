@@ -5,8 +5,9 @@
 
 package cmpt213.assignment.workoutlogstracker;
 
-import cmpt213.assignment.workoutlogstracker.control.WorkoutLogList;
-import cmpt213.assignment.workoutlogstracker.textui.TextMenu;
+import javax.swing.SwingUtilities;
+
+import cmpt213.assignment.workoutlogstracker.view.WorkoutLogsGUI;
 
 /**
  * Entry point for the Workout Logs Tracker application.
@@ -14,35 +15,11 @@ import cmpt213.assignment.workoutlogstracker.textui.TextMenu;
 public class WorkoutLogsTracker {
 
     /**
-     * Starts the workout tracker application.
+     * Starts the graphical user interface.
      *
      * @param args command-line arguments (unused)
      */
     public static void main(String[] args) {
-        WorkoutLogList workoutItems = new WorkoutLogList();
-        TextMenu menu = new TextMenu(
-                "Workout Logs Tracker", workoutItems);
-
-        if (!workoutItems.loadWorkoutItems()) {
-            menu.showLoadError();
-            return;
-        }
-
-        while (true) {
-            menu.printMenuOptions();
-
-            int choice = menu.readUserInput();
-
-            if (menu.handleUserChoice(choice)) {
-                menu.showSavingMessage();
-
-                if (!workoutItems.saveWorkoutItems()) {
-                    menu.showSaveError();
-                }
-
-                menu.showGoodbye();
-                return;
-            }
-        }
+        SwingUtilities.invokeLater(() -> new WorkoutLogsGUI());
     }
 }
