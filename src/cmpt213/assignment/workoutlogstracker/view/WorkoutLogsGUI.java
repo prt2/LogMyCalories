@@ -1,9 +1,16 @@
 
 package cmpt213.assignment.workoutlogstracker.view;
 
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+
+import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.SwingConstants;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 
 import cmpt213.assignment.workoutlogstracker.control.WorkoutLogList;
 
@@ -15,6 +22,16 @@ public class WorkoutLogsGUI extends JFrame {
 
     private final WorkoutLogList workoutList;
 
+    private JPanel workoutPanel;
+
+    private JButton allButton;
+    private JButton caloriesButton;
+    private JButton summaryButton;
+    private JButton amrapButton;
+    private JButton namedButton;
+    private JButton yogaButton;
+    private JButton addButton;
+
     /**
      * Creates and initializes the main application window.
      */
@@ -22,16 +39,87 @@ public class WorkoutLogsGUI extends JFrame {
         workoutList = new WorkoutLogList();
 
         setTitle("Workout Logs Tracker");
-        setSize(650, 600);
+        setSize(750, 600);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
+        setLayout(new BorderLayout(10, 10));
 
-        JLabel welcomeLabel = new JLabel(
-                "Welcome to Workout Logs Tracker!",
-                SwingConstants.CENTER);
-
-        add(welcomeLabel);
+        createNavigationPanel();
+        createWorkoutPanel();
+        createBottomPanel();
 
         setVisible(true);
+    }
+
+    /**
+     * Creates the navigation and workout type filter buttons.
+     */
+    private void createNavigationPanel() {
+        JPanel navigationPanel = new JPanel();
+
+        navigationPanel.setLayout(
+                new BoxLayout(navigationPanel, BoxLayout.Y_AXIS));
+
+        JPanel operationPanel = new JPanel(new FlowLayout());
+
+        allButton = new JButton("All");
+        caloriesButton = new JButton("By Calories");
+        summaryButton = new JButton("Calories Summary");
+
+        operationPanel.add(allButton);
+        operationPanel.add(caloriesButton);
+        operationPanel.add(summaryButton);
+
+        JPanel filterPanel = new JPanel(new FlowLayout());
+
+        amrapButton = new JButton("AMRAP");
+        namedButton = new JButton("Named");
+        yogaButton = new JButton("Yoga");
+
+        filterPanel.add(new JLabel("Filter by type:"));
+        filterPanel.add(amrapButton);
+        filterPanel.add(namedButton);
+        filterPanel.add(yogaButton);
+
+        navigationPanel.add(operationPanel);
+        navigationPanel.add(filterPanel);
+
+        add(navigationPanel, BorderLayout.NORTH);
+    }
+
+    /**
+     * Creates the scrollable area for displaying workout logs.
+     */
+    private void createWorkoutPanel() {
+        workoutPanel = new JPanel();
+
+        workoutPanel.setLayout(
+                new BoxLayout(workoutPanel, BoxLayout.Y_AXIS));
+
+        workoutPanel.setBorder(
+                BorderFactory.createEmptyBorder(10, 10, 10, 10));
+
+        JScrollPane scrollPane = new JScrollPane(workoutPanel);
+
+        scrollPane.setVerticalScrollBarPolicy(
+                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+
+        scrollPane.setHorizontalScrollBarPolicy(
+                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+
+        add(scrollPane, BorderLayout.CENTER);
+    }
+
+    /**
+     * Creates the bottom panel containing the Add Workout button.
+     */
+    private void createBottomPanel() {
+        JPanel bottomPanel = new JPanel(new FlowLayout());
+
+        addButton = new JButton("Add Workout");
+
+        bottomPanel.add(addButton);
+
+        add(bottomPanel, BorderLayout.SOUTH);
     }
 }
