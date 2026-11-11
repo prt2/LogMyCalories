@@ -190,10 +190,20 @@ public class WorkoutLogsGUI extends JFrame {
 
         card.add(details, BorderLayout.CENTER);
 
+        JButton removeButton = new JButton("Remove");
+
+        removeButton.addActionListener(e -> removeWorkout(workout));
+
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+
+        buttonPanel.add(removeButton);
+
+        card.add(buttonPanel, BorderLayout.SOUTH);
+
         card.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         card.setMaximumSize(new Dimension(
-                Integer.MAX_VALUE, 180));
+                Integer.MAX_VALUE, 220));
 
         return card;
     }
@@ -303,6 +313,29 @@ public class WorkoutLogsGUI extends JFrame {
 
         if (workout != null) {
             workoutList.addWorkout(workout);
+            showAllWorkouts();
+        }
+    }
+
+    /**
+     * Removes a workout after receiving confirmation
+     * from the user.
+     *
+     * @param workout the workout to remove
+     */
+    private void removeWorkout(WorkoutLog workout) {
+
+        int choice = JOptionPane.showConfirmDialog(
+                this,
+                "Are you sure you want to remove this workout?",
+                "Confirm Removal",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE);
+
+        if (choice == JOptionPane.YES_OPTION) {
+
+            workoutList.removeWorkout(workout);
+
             showAllWorkouts();
         }
     }
