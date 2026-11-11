@@ -28,6 +28,8 @@ import cmpt213.assignment.workoutlogstracker.model.AMRAPWorkoutLog;
 import cmpt213.assignment.workoutlogstracker.model.NamedWorkoutLog;
 import cmpt213.assignment.workoutlogstracker.model.YogaWorkoutLog;
 
+import java.util.stream.IntStream;
+
 /**
  * Represents the graphical user interface for the
  * Workout Logs Tracker application.
@@ -95,8 +97,12 @@ public class WorkoutLogsGUI extends JFrame {
         summaryButton = new JButton("Calories Summary");
 
         operationPanel.add(allButton);
+
         operationPanel.add(caloriesButton);
+        caloriesButton.addActionListener(e -> showWorkoutsByCalories());
+
         operationPanel.add(summaryButton);
+        summaryButton.addActionListener(e -> showCaloriesSummary());
 
         JPanel filterPanel = new JPanel(new FlowLayout());
 
@@ -159,17 +165,16 @@ public class WorkoutLogsGUI extends JFrame {
     /**
      * Creates a panel displaying the details of a workout.
      *
-     * @param workout    the workout to display
-     * @param itemNumber the number of the workout in the list
+     * @param workout the workout to display
+     * @param title   the title of the workout panel
      * @return the panel containing the workout details
      */
     private JPanel createWorkoutCard(
-            WorkoutLog workout, int itemNumber) {
+            WorkoutLog workout, String title) {
 
         JPanel card = new JPanel(new BorderLayout());
 
-        card.setBorder(BorderFactory.createTitledBorder(
-                "Workout Log #" + itemNumber));
+        card.setBorder(BorderFactory.createTitledBorder(title));
 
         JTextArea details = new JTextArea(workout.toString());
         details.setEditable(false);
@@ -204,13 +209,14 @@ public class WorkoutLogsGUI extends JFrame {
             emptyLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
             workoutPanel.add(emptyLabel);
         } else {
-            for (int i = 0; i < workouts.size(); i++) {
-                JPanel card = createWorkoutCard(
-                        workouts.get(i), i + 1);
+            IntStream.range(0, workouts.size())
+                    .forEach(i -> {
+                        JPanel card = createWorkoutCard(
+                                workouts.get(i), "Workout Log #" + (i + 1));
 
-                workoutPanel.add(card);
-                workoutPanel.add(Box.createVerticalStrut(10));
-            }
+                        workoutPanel.add(card);
+                        workoutPanel.add(Box.createVerticalStrut(10));
+                    });
         }
 
         workoutPanel.revalidate();
@@ -233,6 +239,51 @@ public class WorkoutLogsGUI extends JFrame {
             Class<? extends WorkoutLog> type) {
 
         displayWorkouts(workoutList.getWorkoutsByType(type));
+    }
+
+    /**
+     * Displays all workouts sorted by calories burned,
+     * from lowest to highest.
+     */
+    private void showWorkoutsByCalories() {
+        displayWorkouts(workoutList.getWorkoutsByCalories());
+    }
+
+    /**
+     * Displays a summary of total calories burned and the
+     * workouts with the lowest and highest calories burned.
+     */
+    private void showCaloriesSummary() {
+
+        if (workoutList.isEmpty()) {
+            displayWorkouts(List.of());
+            return;
+        }
+
+        workoutPanel.removeAll();
+
+        JLabel totalLabel = new JLabel(
+                "Total Calories Burned: "
+                        + workoutList.getTotalCalories());
+
+        totalLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        workoutPanel.add(totalLabel);
+        workoutPanel.add(Box.createVerticalStrut(15));
+
+        WorkoutLog lowest = workoutList.getLowestCaloriesWorkout();
+        WorkoutLog highest = workoutList.getHighestCaloriesWorkout();
+
+        workoutPanel.add(createWorkoutCard(
+                lowest, "Lowest Calories Workout"));
+
+        workoutPanel.add(Box.createVerticalStrut(10));
+
+        workoutPanel.add(createWorkoutCard(
+                highest, "Highest Calories Workout"));
+
+        workoutPanel.revalidate();
+        workoutPanel.repaint();
     }
 
 }
