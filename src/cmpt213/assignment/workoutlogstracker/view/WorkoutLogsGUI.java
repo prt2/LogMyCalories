@@ -30,6 +30,9 @@ import cmpt213.assignment.workoutlogstracker.model.YogaWorkoutLog;
 
 import java.util.stream.IntStream;
 
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+
 /**
  * Represents the graphical user interface for the
  * Workout Logs Tracker application.
@@ -52,11 +55,12 @@ public class WorkoutLogsGUI extends JFrame {
      * Creates and initializes the main application window.
      */
     public WorkoutLogsGUI() {
+
         workoutList = new WorkoutLogList();
 
         setTitle("Workout Logs Tracker");
         setSize(750, 600);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(10, 10));
 
@@ -70,9 +74,12 @@ public class WorkoutLogsGUI extends JFrame {
                     "Could not load workout logs.",
                     "Loading Error",
                     JOptionPane.ERROR_MESSAGE);
+
             dispose();
             return;
         }
+
+        registerWindowListener();
 
         showAllWorkouts();
 
@@ -337,6 +344,38 @@ public class WorkoutLogsGUI extends JFrame {
             workoutList.removeWorkout(workout);
 
             showAllWorkouts();
+        }
+    }
+
+    /**
+     * Registers a window listener to save workout logs
+     * before closing the application.
+     */
+    private void registerWindowListener() {
+
+        addWindowListener(new WindowAdapter() {
+
+            @Override
+            public void windowClosing(WindowEvent event) {
+                saveAndExit();
+            }
+        });
+    }
+
+    /**
+     * Saves all workout logs to the JSON file and closes
+     * the application if saving is successful.
+     */
+    private void saveAndExit() {
+
+        if (workoutList.saveWorkoutItems()) {
+            dispose();
+        } else {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Could not save workout logs. Please try again.",
+                    "Saving Error",
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 
