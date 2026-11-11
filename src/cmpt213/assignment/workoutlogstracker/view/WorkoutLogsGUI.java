@@ -290,13 +290,21 @@ public class WorkoutLogsGUI extends JFrame {
     }
 
     /**
-     * Opens the dialog for adding a new workout log.
+     * Opens the dialog and adds the created workout
+     * to the workout log collection.
      */
     private void openAddWorkoutDialog() {
 
         AddWorkoutDialog dialog = new AddWorkoutDialog(this);
 
         dialog.setVisible(true);
+
+        WorkoutLog workout = dialog.getCreatedWorkout();
+
+        if (workout != null) {
+            workoutList.addWorkout(workout);
+            showAllWorkouts();
+        }
     }
 
 }

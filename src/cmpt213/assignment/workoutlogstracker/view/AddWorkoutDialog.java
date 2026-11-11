@@ -13,6 +13,17 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 
+import java.time.LocalDate;
+import java.time.Duration;
+
+import javax.swing.JOptionPane;
+
+import com.github.lgooddatepicker.components.DatePicker;
+import com.github.lgooddatepicker.components.DatePickerSettings;
+
+import cmpt213.assignment.workoutlogstracker.model.WorkoutLog;
+import cmpt213.assignment.workoutlogstracker.model.WorkoutLogFactory;
+
 /**
  * Represents a dialog for entering information
  * about a new workout log.
@@ -36,6 +47,9 @@ public class AddWorkoutDialog extends JDialog {
 
     private JButton createButton;
     private JButton cancelButton;
+
+    private DatePicker datePicker;
+    private WorkoutLog createdWorkout;
 
     /**
      * Creates the dialog for adding a workout log.
@@ -84,8 +98,20 @@ public class AddWorkoutDialog extends JDialog {
         commonPanel.add(new JLabel("Name:"));
         commonPanel.add(nameField);
 
+        DatePickerSettings dateSettings = new DatePickerSettings();
+
+        dateSettings.setAllowEmptyDates(false);
+        dateSettings.setAllowKeyboardEditing(false);
+
+        datePicker = new DatePicker(dateSettings);
+
+        dateSettings.setDateRangeLimits(
+                LocalDate.of(1900, 1, 1), null);
+
+        datePicker.setDate(LocalDate.now());
+
         commonPanel.add(new JLabel("Date:"));
-        commonPanel.add(new JLabel("Date picker coming next"));
+        commonPanel.add(datePicker);
 
         commonPanel.add(new JLabel("Description:"));
         commonPanel.add(descriptionField);
@@ -169,14 +195,132 @@ public class AddWorkoutDialog extends JDialog {
         createButton = new JButton("Create");
         cancelButton = new JButton("Cancel");
 
-        cancelButton.addActionListener(e -> dispose());
+        createButton.addActionListener(e -> createWorkout());
 
-        // Workout creation will be implemented next.
-        createButton.setEnabled(false);
+        cancelButton.addActionListener(e -> dispose());
 
         buttonPanel.add(createButton);
         buttonPanel.add(cancelButton);
 
         add(buttonPanel, BorderLayout.SOUTH);
     }
+
+    /**
+     * Reads and validates a non-negative integer from a text field.
+     *
+     * @param field     the text field containing the value
+     * @param fieldName the name of the field being validated
+     * @return the validated integer
+     * @throws IllegalArgumentException if the value is invalid
+     */
+    private int readNonNegativeInt(JTextField field, String fieldName) {
+
+        int value;
+
+        try {
+            value = Integer.parseInt(field.getText().trim());
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(
+                    fieldName + " must be a valid integer.");
+        }
+
+        if (value < 0) {
+            throw new IllegalArgumentException(
+                    fieldName + " cannot be negative.");
+        }
+
+        return value;
+    }
+
+    /**
+     * Validates the entered information and creates
+     * the appropriate workout log.
+     */
+    private void createWorkout() {
+
+        try {
+            String name = nameField.getText().trim();
+            LocalDate date = datePicker.getDate();
+            String description = descriptionField.getText();
+
+            if (name.isEmpty()) {
+                throw new IllegalArgumentException(
+                        "Workout name cannot be empty.");
+            }
+
+            if (date == null) {
+                throw new IllegalArgumentException(
+                        "Please select a workout date.");
+            }
+
+            int calories = readNonNegativeInt(
+                    caloriesField, "Calories burned");
+
+            String selectedType = (String) typeComboBox.getSelectedItem();
+
+            switch (selectedType) {
+
+                case "AMRAP":
+                    int reps = readNonNegativeInt(
+                            repsField, "Number of reps");
+
+                    createdWorkout = WorkoutLogFactory.getInstance(
+                            name, date, description, calories, reps);
+                    break;
+
+                case "Named":
+                    String knownName = knownNameField.getText().trim();
+
+                    if (knownName.isEmpty()) {
+                        throw new IllegalArgumentException(
+                                "Known name cannot be empty.");
+                    }
+
+                    createdWorkout = WorkoutLogFactory.getInstance(
+                            name, date, description, calories, knownName);
+                    break;
+
+                case "Yoga":
+                    int hours = readNonNegativeInt(
+                            hoursField, "Hours");
+
+                    int minutes = readNonNegativeInt(
+                            minutesField, "Minutes");
+
+                    int seconds = readNonNegativeInt(
+                            secondsField, "Seconds");
+
+                    Duration duration = Duration.ofHours(hours)
+                            .plusMinutes(minutes)
+                            .plusSeconds(seconds);
+
+                    createdWorkout = WorkoutLogFactory.getInstance(
+                            name, date, description, calories, duration);
+                    break;
+
+                default:
+                    throw new IllegalStateException(
+                            "Unexpected workout type.");
+            }
+
+            dispose();
+
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    e.getMessage(),
+                    "Invalid Input",
+                    JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    /**
+     * Returns the workout created by the dialog.
+     *
+     * @return the created workout, or null if cancelled
+     */
+    public WorkoutLog getCreatedWorkout() {
+        return createdWorkout;
+    }
+
 }
