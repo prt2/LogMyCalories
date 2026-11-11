@@ -153,9 +153,12 @@ public class WorkoutLogsGUI extends JFrame {
      * Creates the bottom panel containing the Add Workout button.
      */
     private void createBottomPanel() {
+
         JPanel bottomPanel = new JPanel(new FlowLayout());
 
         addButton = new JButton("Add Workout");
+
+        addButton.addActionListener(e -> openAddWorkoutDialog());
 
         bottomPanel.add(addButton);
 
@@ -284,6 +287,16 @@ public class WorkoutLogsGUI extends JFrame {
 
         workoutPanel.revalidate();
         workoutPanel.repaint();
+    }
+
+    /**
+     * Opens the dialog for adding a new workout log.
+     */
+    private void openAddWorkoutDialog() {
+
+        AddWorkoutDialog dialog = new AddWorkoutDialog(this);
+
+        dialog.setVisible(true);
     }
 
 }
