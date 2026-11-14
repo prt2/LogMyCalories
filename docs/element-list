@@ -1,4 +1,6 @@
 cmpt213.assignment.workoutlogstracker
+cmpt213.assignment.workoutlogstracker.control
 cmpt213.assignment.workoutlogstracker.gson.extras
 cmpt213.assignment.workoutlogstracker.model
 cmpt213.assignment.workoutlogstracker.textui
+cmpt213.assignment.workoutlogstracker.view
