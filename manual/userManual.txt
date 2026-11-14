@@ -1,0 +1,95 @@
+// Name: Pal Rohit Tilva
+// Student ID: 301578957
+// Course: CMPT 213
+// Assignment: Assignment 3
+----------------------------------------------------
+Workout Logs Tracker - User Manual
+----------------------------------------------------
+
+### 1. Getting Started
+
+To run the program, open the project in VS Code and run `WorkoutLogsTracker.java`. Make sure Java 21 is installed and the required libraries are included in the project.
+
+The program will automatically load any previously saved workouts from `list.json`. If the file doesn't exist, it will start with an empty list.
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+### 2. Viewing Workouts
+
+Click `All` to see all the workouts you've logged. They are listed by date, with the oldest one first.
+
+Each workout has its own panel showing the name, date, description, calories burned, and any additional details depending on the workout type.
+
+You can scroll down if there are more workouts than can fit on the screen. If the list is empty, you'll see "No items to show."
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+### 3. Adding a Workout
+
+Click `Add Workout` at the bottom of the window to open the form.
+
+First, choose a workout type from the dropdown menu:
+
+- `AMRAP:` Enter the number of reps.
+- `Named:` Enter the known name of the workout. You can enter "unknown" if you don't know it.
+- `Yoga:` Enter how long the workout lasted in hours, minutes, and seconds.
+
+Then enter the workout name, date, description, and calories burned. Use the calendar to choose the date.
+
+All fields are required except the description. Numbers must be zero or greater.
+
+Click `Create` to add the workout. If something is missing or invalid, the program will show an error message so you can fix it.
+
+Click `Cancel` or close the form if you don't want to add anything.
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+### 4. Removing a Workout
+
+To delete a workout, click the `Remove` button on its panel.
+
+The program will ask you to confirm. Click `Yes` to remove it or `No` to cancel.
+
+The list will update after a workout is removed.
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+### 5. Sorting by Calories
+
+Click `By Calories` to see all workouts sorted by calories burned, starting with the lowest.
+
+Click `All` to go back to sorting by date.
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+### 6. Calories Summary
+
+Click `Calories Summary` to see:
+
+- The total calories burned across all workouts.
+- The workout that burned the least calories.
+- The workout that burned the most calories.
+
+If there's only one workout, it will appear as both the lowest and highest. If there are no workouts, the program will show "No items to show."
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+### 7. Filtering by Workout Type
+
+Use the `AMRAP`, `Named`, or `Yoga` buttons to see only workouts of that type.
+
+Workouts are still sorted by date within each type. If there are no workouts of the selected type, you'll see "No items to show."
+
+Click `All` to see everything again.
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+### 8. Saving and Exiting
+
+You don't need to save your workouts manually.
+
+When you close the main window normally, the program automatically saves your workouts to `list.json`.
+
+The next time you open the program, your saved workouts will be loaded again.
+
+If the program can't save the file, it will show an error message and stay open so you can try again.
