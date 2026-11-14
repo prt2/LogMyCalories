@@ -34,6 +34,11 @@ public abstract class WorkoutLog implements Comparable<WorkoutLog> {
                     "Workout name cannot be empty.");
         }
 
+        if (name.contains("\n") || name.contains("\r")) {
+            throw new IllegalArgumentException(
+                    "Workout name must be a single line.");
+        }
+
         if (date == null || date.getYear() < 1900) {
             throw new IllegalArgumentException(
                     "Workout date must be from 1900 onwards.");

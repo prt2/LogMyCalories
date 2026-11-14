@@ -34,6 +34,11 @@ public class NamedWorkoutLog extends WorkoutLog {
                     "Known name cannot be empty.");
         }
 
+        if (knownName.contains("\n") || knownName.contains("\r")) {
+            throw new IllegalArgumentException(
+                    "Known name must be a single line.");
+        }
+
         this.knownName = knownName;
     }
 
