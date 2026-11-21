@@ -28,7 +28,21 @@ import cmpt213.assignment.workoutlogstracker.webappserver.model.YogaWorkoutLog;
 @RestController
 public class WorkoutLogController {
 
-    private final WorkoutLogList workoutList = new WorkoutLogList();
+    
+    private final WorkoutLogList workoutList;
+
+    /**
+     * Initializes the workout list and loads previously saved workouts.
+     */
+    public WorkoutLogController() {
+        workoutList = new WorkoutLogList();
+
+        if (!workoutList.loadWorkoutItems()) {
+            throw new IllegalStateException(
+                    "Could not load saved workout logs.");
+        }
+    }
+
 
     /**
      * Checks whether the web server is running.
@@ -154,5 +168,24 @@ public ResponseEntity<List<WorkoutLog>> addYoga(
     return ResponseEntity.status(HttpStatus.CREATED)
             .body(workoutList.getWorkoutsByDate());
 }
+
+
+/**
+ * Saves all workout logs to the server's JSON file.
+ *
+ * @return a message indicating whether saving succeeded
+ */
+@GetMapping("/exit")
+public ResponseEntity<String> exit() {
+
+    if (workoutList.saveWorkoutItems()) {
+        return ResponseEntity.ok("Workout logs saved successfully.");
+    }
+
+    return ResponseEntity
+            .internalServerError()
+            .body("Failed to save workout logs.");
+}
+
 
 }

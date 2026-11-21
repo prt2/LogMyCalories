@@ -7,6 +7,30 @@ import java.util.List;
 
 import cmpt213.assignment.workoutlogstracker.webappserver.model.WorkoutLog;
 
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+
+import java.lang.reflect.Type;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.DateTimeException;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParseException;
+import com.google.gson.TypeAdapter;
+import com.google.gson.reflect.TypeToken;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonWriter;
+
+import cmpt213.assignment.workoutlogstracker.webappserver.gson.extras.RuntimeTypeAdapterFactory;
+import cmpt213.assignment.workoutlogstracker.webappserver.model.AMRAPWorkoutLog;
+import cmpt213.assignment.workoutlogstracker.webappserver.model.NamedWorkoutLog;
+import cmpt213.assignment.workoutlogstracker.webappserver.model.YogaWorkoutLog;
+
+
 /**
  * Manages the collection of workout logs stored on the server.
  */
@@ -69,5 +93,103 @@ public class WorkoutLogList {
      */
     public int size() {
         return workouts.size();
+    }
+
+    /**
+     * Creates a Gson object configured to handle workout log types,
+     * LocalDate values, and Duration values.
+     *
+     * @return the configured Gson object
+     */
+    private Gson createGson() {
+        RuntimeTypeAdapterFactory<WorkoutLog> typeAdapter = RuntimeTypeAdapterFactory.of(WorkoutLog.class, "type")
+                .registerSubtype(AMRAPWorkoutLog.class, "AMRAP")
+                .registerSubtype(NamedWorkoutLog.class, "Named")
+                .registerSubtype(YogaWorkoutLog.class, "Yoga");
+
+        return new GsonBuilder()
+                .registerTypeAdapterFactory(typeAdapter)
+                .registerTypeAdapter(LocalDate.class,
+                        new TypeAdapter<LocalDate>() {
+                            @Override
+                            public void write(JsonWriter writer, LocalDate date)
+                                    throws IOException {
+                                writer.value(date.toString());
+                            }
+
+                            @Override
+                            public LocalDate read(JsonReader reader)
+                                    throws IOException {
+                                return LocalDate.parse(reader.nextString());
+                            }
+                        })
+                .registerTypeAdapter(Duration.class,
+                        new TypeAdapter<Duration>() {
+                            @Override
+                            public void write(JsonWriter writer, Duration duration)
+                                    throws IOException {
+                                writer.value(duration.getSeconds());
+                            }
+
+                            @Override
+                            public Duration read(JsonReader reader)
+                                    throws IOException {
+                                return Duration.ofSeconds(reader.nextLong());
+                            }
+                        })
+                .setPrettyPrinting()
+                .create();
+    }
+
+    /**
+     * Saves the workout items to the JSON file.
+     *
+     * @return true if the list was saved successfully
+     */
+    public boolean saveWorkoutItems() {
+        Gson gson = createGson();
+
+        Type workoutListType = new TypeToken<ArrayList<WorkoutLog>>() {
+        }.getType();
+
+        try (FileWriter writer = new FileWriter("./list.json")) {
+            gson.toJson(workouts, workoutListType, writer);
+            return true;
+        } catch (IOException | JsonParseException e) {
+            return false;
+        }
+    }
+
+    /**
+     * Loads workout items from the JSON file.
+     *
+     * @return true if the list was loaded successfully or
+     *         the file does not exist, false otherwise
+     */
+    public boolean loadWorkoutItems() {
+        File file = new File("./list.json");
+
+        if (!file.exists()) {
+            return true;
+        }
+
+        Gson gson = createGson();
+
+        Type workoutListType = new TypeToken<ArrayList<WorkoutLog>>() {
+        }.getType();
+
+        try (FileReader reader = new FileReader(file)) {
+            ArrayList<WorkoutLog> loadedItems = gson.fromJson(reader, workoutListType);
+
+            workouts.clear();
+
+            if (loadedItems != null) {
+                workouts.addAll(loadedItems);
+            }
+
+            return true;
+        } catch (IOException | JsonParseException | DateTimeException e) {
+            return false;
+        }
     }
 }
