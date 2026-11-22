@@ -1,5 +1,8 @@
+
 {
-    "java.project.sourcePaths": ["src"],
+    "java.project.sourcePaths": [
+        "src"
+    ],
     "java.project.outputPath": "bin",
     "java.project.referencedLibraries": [
         "lib/**/*.jar"
@@ -8,12 +11,16 @@
     "editor.rulers": [100],
 
     "[java]": {
-        "editor.formatOnSave": true,
         "editor.defaultFormatter": "redhat.java",
-        "editor.rulers": [100],
+        "editor.formatOnSave": true,
+        "editor.formatOnSaveMode": "file",
         "editor.tabSize": 4,
-        "editor.insertSpaces": true
+        "editor.insertSpaces": true,
+        "editor.detectIndentation": false,
+        "editor.rulers": [100]
     },
 
-    "java.format.settings.url": null
+    "java.format.enabled": true,
+    "java.format.settings.url": ".vscode/java-formatter.xml",
+    "java.format.settings.profile": "CMPT213"
 }
