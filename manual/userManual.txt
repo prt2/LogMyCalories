@@ -1,95 +1,167 @@
-// Name: Pal Rohit Tilva
-// Student ID: 301578957
-// Course: CMPT 213
-// Assignment: Assignment 3
-----------------------------------------------------
-Workout Logs Tracker - User Manual
-----------------------------------------------------
 
-### 1. Getting Started
+Name: Pal Rohit Tilva
+Student ID: 301578957
+Course: CMPT 213
+Assignment: Assignment 4
 
-To run the program, open the project in VS Code and run `WorkoutLogsTracker.java`. Make sure Java 21 is installed and the required libraries are included in the project.
+==================================================
+WORKOUT LOGS TRACKER - USER MANUAL
+==================================================
 
-The program will automatically load any previously saved workouts from `list.json`. If the file doesn't exist, it will start with an empty list.
+1. GETTING STARTED
+--------------------------------------------------
 
-------------------------------------------------------------------------------------------------------------------------------------------------------------
+The application has two parts: a Spring Boot server
+and a Java Swing client. Oracle JDK 21 is required.
 
-### 2. Viewing Workouts
+Step 1: Start the server.
 
-Click `All` to see all the workouts you've logged. They are listed by date, with the oldest one first.
+Open a terminal in the webappserver folder and run:
 
-Each workout has its own panel showing the name, date, description, calories burned, and any additional details depending on the workout type.
+    ./mvnw spring-boot:run
 
-You can scroll down if there are more workouts than can fit on the screen. If the list is empty, you'll see "No items to show."
+Wait for the server to start at http://localhost:8080.
+Keep the server running while using the client.
 
-------------------------------------------------------------------------------------------------------------------------------------------------------------
+Step 2: Start the client.
 
-### 3. Adding a Workout
+Open the client project in VS Code and run
+WorkoutLogsTracker.java.
 
-Click `Add Workout` at the bottom of the window to open the form.
+Alternatively, from the main project folder:
 
-First, choose a workout type from the dropdown menu:
+    mkdir -p bin
 
-- `AMRAP:` Enter the number of reps.
-- `Named:` Enter the known name of the workout. You can enter "unknown" if you don't know it.
-- `Yoga:` Enter how long the workout lasted in hours, minutes, and seconds.
+    find src -name "*.java" -print0 \
+      | xargs -0 javac --release 21 -cp "lib/*" -d bin
 
-Then enter the workout name, date, description, and calories burned. Use the calendar to choose the date.
+    java -cp "bin:lib/*" \
+      cmpt213.assignment.workoutlogstracker.client.WorkoutLogsTracker
 
-All fields are required except the description. Numbers must be zero or greater.
+The client requires the JAR libraries in the lib
+folder. The server loads saved workouts from list.json
+at startup, or starts with an empty list if none exists.
 
-Click `Create` to add the workout. If something is missing or invalid, the program will show an error message so you can fix it.
 
-Click `Cancel` or close the form if you don't want to add anything.
+2. VIEWING WORKOUTS
+--------------------------------------------------
 
-------------------------------------------------------------------------------------------------------------------------------------------------------------
+Click "All" to display all workouts, oldest first.
 
-### 4. Removing a Workout
+Each workout card shows its name, date, description,
+calories burned, and type-specific details.
 
-To delete a workout, click the `Remove` button on its panel.
+Scroll to view additional workouts.
+An empty list displays "No items to show."
 
-The program will ask you to confirm. Click `Yes` to remove it or `No` to cancel.
 
-The list will update after a workout is removed.
+3. ADDING A WORKOUT
+--------------------------------------------------
 
-------------------------------------------------------------------------------------------------------------------------------------------------------------
+Click "Add Workout" to open the form.
 
-### 5. Sorting by Calories
+Enter the workout name, date, description, and
+calories burned. Select a workout type:
 
-Click `By Calories` to see all workouts sorted by calories burned, starting with the lowest.
+  AMRAP  - Enter the number of repetitions.
+  Named  - Enter the known name (or "unknown").
+  Yoga   - Enter hours, minutes, and seconds.
 
-Click `All` to go back to sorting by date.
+The description may be empty. Numeric values
+must be zero or greater. Dates must be valid
+and from 1900 onward.
 
-------------------------------------------------------------------------------------------------------------------------------------------------------------
+Click "Create" to add the workout to the server.
+Invalid entries display an error message.
+Click "Cancel" to close the form without adding.
 
-### 6. Calories Summary
 
-Click `Calories Summary` to see:
+4. REMOVING A WORKOUT
+--------------------------------------------------
 
-- The total calories burned across all workouts.
-- The workout that burned the least calories.
-- The workout that burned the most calories.
+Click "Remove" on a workout card.
 
-If there's only one workout, it will appear as both the lowest and highest. If there are no workouts, the program will show "No items to show."
+Choose "Yes" to confirm or "No" to cancel.
+The server removes the workout, and the GUI updates.
 
-------------------------------------------------------------------------------------------------------------------------------------------------------------
+Removal also works in filtered views.
 
-### 7. Filtering by Workout Type
 
-Use the `AMRAP`, `Named`, or `Yoga` buttons to see only workouts of that type.
+5. SORTING BY CALORIES
+--------------------------------------------------
 
-Workouts are still sorted by date within each type. If there are no workouts of the selected type, you'll see "No items to show."
+Click "By Calories" to display workouts from the
+lowest calories burned to the highest.
 
-Click `All` to see everything again.
+The client uses the Java Stream API for sorting.
+Click "All" to return to chronological order.
 
-------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-### 8. Saving and Exiting
+6. CALORIES SUMMARY
+--------------------------------------------------
 
-You don't need to save your workouts manually.
+Click "Calories Summary" to view:
 
-When you close the main window normally, the program automatically saves your workouts to `list.json`.
+  - Total calories burned
+  - Workout with the lowest calories burned
+  - Workout with the highest calories burned
 
-The next time you open the program, your saved workouts will be loaded again.
+The client calculates these using the Stream API.
 
-If the program can't save the file, it will show an error message and stay open so you can try again.
+If there is only one workout, it appears as both
+the lowest and highest. An empty list displays
+"No items to show."
+
+
+7. FILTERING BY WORKOUT TYPE
+--------------------------------------------------
+
+Click "AMRAP", "Named", or "Yoga" to display only
+workouts of that type, sorted by date.
+
+Click "All" to return to the complete list.
+
+
+8. SAVING AND EXITING
+--------------------------------------------------
+
+Close the main GUI window to save and exit.
+
+The client requests the server to save the workouts
+to list.json in the server's working directory.
+
+If saving fails, an error appears and the GUI
+remains open so you can try again.
+
+After closing the client, stop the server with
+Ctrl + C in its terminal.
+
+Saved workouts load automatically when the server
+starts again.
+
+
+9. SERVER CONNECTION ERRORS
+--------------------------------------------------
+
+The Spring Boot server must be running for the
+client to access workout data.
+
+If a connection fails, an error message appears.
+Restart the server and click "All" to reload.
+
+The GUI uses background HTTP requests to stay
+responsive while communicating with the server.
+
+
+10. TESTING THE REST API
+--------------------------------------------------
+
+The server supports REST endpoints for listing,
+adding, removing, filtering, and saving workouts.
+
+See curlCommands.txt for example requests,
+expected responses, and HTTP status codes.
+
+==================================================
+END OF USER MANUAL
+==================================================

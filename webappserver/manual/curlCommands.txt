@@ -1,0 +1,226 @@
+
+CMPT 213 - Assignment 4
+Workout Logs Tracker Web Service
+REST API Testing Commands
+
+==================================================
+SETUP
+==================================================
+
+Start the Spring Boot server before running these commands.
+
+From the webappserver directory:
+
+./mvnw spring-boot:run
+
+The server runs at:
+http://localhost:8080
+
+Run the following commands in a separate terminal.
+
+==================================================
+1. CHECK SERVER STATUS
+GET /ping
+==================================================
+
+curl -i http://localhost:8080/ping
+
+Expected:
+HTTP 200
+System is up!
+
+==================================================
+2. LIST ALL WORKOUT LOGS
+GET /listAll
+==================================================
+
+curl -i http://localhost:8080/listAll
+
+Expected:
+HTTP 200
+JSON array of workout logs sorted by date.
+
+==================================================
+3. ADD AN AMRAP WORKOUT
+POST /addWorkoutLog/amrap
+==================================================
+
+curl -i -X POST http://localhost:8080/addWorkoutLog/amrap \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Push Ups","date":"2026-11-21","description":"Upper body workout","caloriesBurned":150,"reps":30}'
+
+Expected:
+HTTP 201
+Updated JSON array of workout logs.
+
+==================================================
+4. ADD A NAMED WORKOUT
+POST /addWorkoutLog/named
+==================================================
+
+curl -i -X POST http://localhost:8080/addWorkoutLog/named \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Evening Run","date":"2026-11-20","description":"Cardio workout","caloriesBurned":300,"knownName":"Cardio"}'
+
+Expected:
+HTTP 201
+Updated JSON array of workout logs.
+
+==================================================
+5. ADD A YOGA WORKOUT
+POST /addWorkoutLog/yoga
+==================================================
+
+curl -i -X POST http://localhost:8080/addWorkoutLog/yoga \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Morning Yoga","date":"2026-11-19","description":"Stretching","caloriesBurned":100,"duration":3600}'
+
+Note:
+Yoga duration is measured in seconds.
+3600 seconds = 1 hour.
+
+Expected:
+HTTP 201
+Updated JSON array of workout logs.
+
+==================================================
+6. REMOVE A WORKOUT LOG
+POST /removeWorkoutLog
+==================================================
+
+First, list the workouts:
+
+curl -s http://localhost:8080/listAll
+
+The server uses zero-based indices in chronological order.
+
+To remove the workout at index 0:
+
+curl -i -X POST http://localhost:8080/removeWorkoutLog \
+  -H "Content-Type: application/json" \
+  -d '{"index":0}'
+
+Expected:
+HTTP 201
+Updated JSON array without the removed workout.
+
+WARNING:
+Check the current list before choosing an index.
+This operation permanently removes the selected item
+from the server's in-memory collection.
+
+==================================================
+7. LIST WORKOUTS BY CALORIES
+GET /listItemsByCaloriesBurned
+==================================================
+
+curl -i http://localhost:8080/listItemsByCaloriesBurned
+
+Expected:
+HTTP 200
+JSON array of workout logs.
+
+The Swing client sorts these workouts by calories
+burned using the Java Stream API.
+
+==================================================
+8. SHOW CALORIES SUMMARY
+GET /showCaloriesSummary
+==================================================
+
+curl -i http://localhost:8080/showCaloriesSummary
+
+Expected:
+HTTP 200
+JSON array of workout logs.
+
+The Swing client calculates total, minimum, and
+maximum calories using the Java Stream API.
+
+==================================================
+9. LIST AMRAP WORKOUTS
+GET /listAllItemsOfAMRAP
+==================================================
+
+curl -i http://localhost:8080/listAllItemsOfAMRAP
+
+Expected:
+HTTP 200
+JSON array containing only AMRAP workout logs.
+
+==================================================
+10. LIST NAMED WORKOUTS
+GET /listAllItemsOfNamed
+==================================================
+
+curl -i http://localhost:8080/listAllItemsOfNamed
+
+Expected:
+HTTP 200
+JSON array containing only Named workout logs.
+
+==================================================
+11. LIST YOGA WORKOUTS
+GET /listAllItemsOfYoga
+==================================================
+
+curl -i http://localhost:8080/listAllItemsOfYoga
+
+Expected:
+HTTP 200
+JSON array containing only Yoga workout logs.
+
+==================================================
+12. SAVE WORKOUT LOGS
+GET /exit
+==================================================
+
+curl -i http://localhost:8080/exit
+
+Expected:
+HTTP 200
+Workout logs saved successfully.
+
+The server saves the collection to ./list.json.
+
+==================================================
+13. TEST INVALID WORKOUT DATA
+==================================================
+
+Negative calories:
+
+curl -i -X POST http://localhost:8080/addWorkoutLog/amrap \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Invalid Workout","date":"2026-11-22","description":"Test","caloriesBurned":-100,"reps":20}'
+
+Expected:
+HTTP 400
+Calories burned cannot be negative.
+
+==================================================
+14. TEST INVALID REMOVAL INDEX
+==================================================
+
+curl -i -X POST http://localhost:8080/removeWorkoutLog \
+  -H "Content-Type: application/json" \
+  -d '{"index":-1}'
+
+Expected:
+HTTP 400
+Invalid workout index.
+
+==================================================
+15. TEST MALFORMED JSON
+==================================================
+
+curl -i -X POST http://localhost:8080/addWorkoutLog/amrap \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Broken Workout",'
+
+Expected:
+HTTP 400
+Invalid JSON request body.
+
+==================================================
+END OF CURL COMMANDS
+==================================================
