@@ -192,4 +192,20 @@ public class WorkoutLogList {
             return false;
         }
     }
+
+
+    /**
+     * Removes a workout by its index in chronological order.
+     *
+     * @param index the zero-based index of the workout
+     * @return the removed workout
+     * @throws IndexOutOfBoundsException if the index is invalid
+     */
+    public WorkoutLog removeWorkout(int index) {
+        List<WorkoutLog> sorted = getWorkoutsByDate();
+        WorkoutLog removed = sorted.get(index);
+        workouts.remove(removed);
+        return removed;
+    }
+
 }

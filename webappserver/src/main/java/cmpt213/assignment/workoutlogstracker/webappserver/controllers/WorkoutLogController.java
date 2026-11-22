@@ -22,6 +22,9 @@ import java.time.Duration;
 
 import cmpt213.assignment.workoutlogstracker.webappserver.model.NamedWorkoutLog;
 import cmpt213.assignment.workoutlogstracker.webappserver.model.YogaWorkoutLog;
+
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PostMapping;
 /**
  * Handles REST API requests for the Workout Logs Tracker.
  */
@@ -185,6 +188,38 @@ public ResponseEntity<String> exit() {
     return ResponseEntity
             .internalServerError()
             .body("Failed to save workout logs.");
+}
+
+
+/**
+ * Represents a request to remove a workout by its index.
+ *
+ * @param index the zero-based workout index
+ */
+public record RemoveWorkoutRequest(int index) {
+}
+
+/**
+ * Removes a workout log from the server.
+ *
+ * @param request the workout index received as JSON
+ * @return the updated workout list or an error response
+ */
+@PostMapping("/removeWorkoutLog")
+public ResponseEntity<?> removeWorkout(
+        @RequestBody RemoveWorkoutRequest request) {
+
+    int index = request.index();
+
+    if (index < 0 || index >= workoutList.size()) {
+        return ResponseEntity.badRequest()
+                .body("Invalid workout index.");
+    }
+
+    workoutList.removeWorkout(index);
+
+    return ResponseEntity.status(HttpStatus.CREATED)
+            .body(workoutList.getWorkoutsByDate());
 }
 
 
