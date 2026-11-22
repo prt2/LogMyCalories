@@ -30,10 +30,6 @@ import cmpt213.assignment.workoutlogstracker.webappserver.model.AMRAPWorkoutLog;
 import cmpt213.assignment.workoutlogstracker.webappserver.model.NamedWorkoutLog;
 import cmpt213.assignment.workoutlogstracker.webappserver.model.YogaWorkoutLog;
 
-import cmpt213.assignment.workoutlogstracker.webappserver.model.AMRAPWorkoutLog;
-import cmpt213.assignment.workoutlogstracker.webappserver.model.NamedWorkoutLog;
-import cmpt213.assignment.workoutlogstracker.webappserver.model.YogaWorkoutLog;
-
 /**
  * Manages the collection of workout logs stored on the server.
  */

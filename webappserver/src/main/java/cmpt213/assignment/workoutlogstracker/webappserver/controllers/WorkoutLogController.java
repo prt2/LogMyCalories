@@ -1,13 +1,15 @@
 
 package cmpt213.assignment.workoutlogstracker.webappserver.controllers;
 
+import java.time.DateTimeException;
 import java.time.Duration;
 import java.time.LocalDate;
-import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -88,7 +90,7 @@ public class WorkoutLogController {
 
         WorkoutLog workout = new AMRAPWorkoutLog(
                 request.name(),
-                LocalDate.parse(request.date()),
+                parseWorkoutDate(request.date()),
                 request.description(),
                 request.caloriesBurned(),
                 request.reps());
@@ -129,7 +131,7 @@ public class WorkoutLogController {
 
         WorkoutLog workout = new NamedWorkoutLog(
                 request.name(),
-                LocalDate.parse(request.date()),
+                parseWorkoutDate(request.date()),
                 request.description(),
                 request.caloriesBurned(),
                 request.knownName());
@@ -170,7 +172,7 @@ public class WorkoutLogController {
 
         WorkoutLog workout = new YogaWorkoutLog(
                 request.name(),
-                LocalDate.parse(request.date()),
+                parseWorkoutDate(request.date()),
                 request.description(),
                 request.caloriesBurned(),
                 Duration.ofSeconds(request.duration()));
@@ -292,5 +294,52 @@ public class WorkoutLogController {
         return ResponseEntity
                 .internalServerError()
                 .body("Failed to save workout logs.");
+    }
+
+    /**
+     * Parses the workout date received from the client.
+     *
+     * @param date the workout date as a string
+     * @return the parsed workout date
+     * @throws IllegalArgumentException if the date is missing
+     * @throws DateTimeException if the date format is invalid
+     */
+    private LocalDate parseWorkoutDate(String date) {
+
+        if (date == null || date.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Workout date cannot be empty.");
+        }
+
+        return LocalDate.parse(date);
+    }
+
+    /**
+     * Handles invalid workout information received from the client.
+     *
+     * @param e the validation exception
+     * @return an HTTP 400 response with the error message
+     */
+    @ExceptionHandler({
+            IllegalArgumentException.class,
+            DateTimeException.class
+    })
+    public ResponseEntity<String> handleInvalidWorkout(Exception e) {
+        return ResponseEntity.badRequest()
+                .body(e.getMessage());
+    }
+
+    /**
+     * Handles malformed JSON request bodies.
+     *
+     * @param e the JSON request parsing exception
+     * @return an HTTP 400 response
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<String> handleMalformedRequest(
+            HttpMessageNotReadableException e) {
+
+        return ResponseEntity.badRequest()
+                .body("Invalid JSON request body.");
     }
 }
