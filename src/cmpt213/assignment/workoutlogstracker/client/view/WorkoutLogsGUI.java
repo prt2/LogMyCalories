@@ -37,6 +37,11 @@ import java.util.stream.IntStream;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 
+import java.awt.Container;
+import java.awt.Cursor;
+import java.util.concurrent.ExecutionException;
+import javax.swing.SwingWorker;
+
 /**
  * Represents the graphical user interface for the
  * Workout Logs Tracker application.
@@ -55,6 +60,8 @@ public class WorkoutLogsGUI extends JFrame {
     private JButton yogaButton;
     private JButton addButton;
 
+    private boolean busy = false;
+
     /**
      * Creates and initializes the main application window.
      */
@@ -72,22 +79,11 @@ public class WorkoutLogsGUI extends JFrame {
         createWorkoutPanel();
         createBottomPanel();
 
-        if (!workoutList.loadWorkoutItems()) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Could not load workout logs.",
-                    "Loading Error",
-                    JOptionPane.ERROR_MESSAGE);
-
-            dispose();
-            return;
-        }
-
         registerWindowListener();
 
-        showAllWorkouts();
-
         setVisible(true);
+
+        showAllWorkouts();
     }
 
     /**
@@ -252,15 +248,15 @@ public class WorkoutLogsGUI extends JFrame {
      */
     private void showAllWorkouts() {
 
-        if (refreshWorkouts("/listAll")) {
-            displayWorkouts(workoutList.getWorkoutsByDate());
-        }
+        runServerTask(
+                () -> workoutList.refreshFromServer("/listAll"),
+                () -> displayWorkouts(workoutList.getWorkoutsByDate()));
     }
 
     /**
-     * Displays workouts of the specified type in chronological order.
+     * Displays workouts of the specified type.
      *
-     * @param type the workout type to display
+     * @param type the workout subclass to display
      */
     private void showWorkoutsByType(
             Class<? extends WorkoutLog> type) {
@@ -278,31 +274,36 @@ public class WorkoutLogsGUI extends JFrame {
                     "Unsupported workout type.");
         }
 
-        if (refreshWorkouts(endpoint)) {
-            displayWorkouts(workoutList.getWorkoutsByType(type));
-        }
+        runServerTask(
+                () -> workoutList.refreshFromServer(endpoint),
+                () -> displayWorkouts(workoutList.getWorkoutsByType(type)));
     }
 
     /**
-     * Displays all workouts sorted by calories burned,
-     * from lowest to highest.
+     * Displays workouts sorted by calories burned.
      */
     private void showWorkoutsByCalories() {
 
-        if (refreshWorkouts("/listItemsByCaloriesBurned")) {
-            displayWorkouts(workoutList.getWorkoutsByCalories());
-        }
+        runServerTask(
+                () -> workoutList.refreshFromServer(
+                        "/listItemsByCaloriesBurned"),
+                () -> displayWorkouts(workoutList.getWorkoutsByCalories()));
     }
 
     /**
-     * Displays a summary of total calories burned and
-     * the workouts with the lowest and highest calories.
+     * Retrieves the workouts and displays the calorie summary.
      */
     private void showCaloriesSummary() {
 
-        if (!refreshWorkouts("/showCaloriesSummary")) {
-            return;
-        }
+        runServerTask(
+                () -> workoutList.refreshFromServer("/showCaloriesSummary"),
+                this::displayCaloriesSummary);
+    }
+
+    /**
+     * Displays total calories and the lowest- and highest-calorie workouts.
+     */
+    private void displayCaloriesSummary() {
 
         if (workoutList.isEmpty()) {
             displayWorkouts(List.of());
@@ -337,7 +338,7 @@ public class WorkoutLogsGUI extends JFrame {
 
     /**
      * Opens the dialog and sends the created workout
-     * to the web server.
+     * to the server in the background.
      */
     private void openAddWorkoutDialog() {
 
@@ -347,23 +348,15 @@ public class WorkoutLogsGUI extends JFrame {
         WorkoutLog workout = dialog.getCreatedWorkout();
 
         if (workout != null) {
-            try {
-                workoutList.addWorkout(workout);
-                showAllWorkouts();
-
-            } catch (IllegalStateException e) {
-                JOptionPane.showMessageDialog(
-                        this,
-                        e.getMessage(),
-                        "Server Error",
-                        JOptionPane.ERROR_MESSAGE);
-            }
+            runServerTask(
+                    () -> workoutList.addWorkout(workout),
+                    () -> displayWorkouts(workoutList.getWorkoutsByDate()));
         }
     }
 
     /**
      * Requests confirmation before removing a workout
-     * from the web server.
+     * from the server.
      *
      * @param workout the workout to remove
      */
@@ -377,17 +370,9 @@ public class WorkoutLogsGUI extends JFrame {
                 JOptionPane.WARNING_MESSAGE);
 
         if (choice == JOptionPane.YES_OPTION) {
-            try {
-                workoutList.removeWorkout(workout);
-                showAllWorkouts();
-
-            } catch (IllegalStateException e) {
-                JOptionPane.showMessageDialog(
-                        this,
-                        e.getMessage(),
-                        "Server Error",
-                        JOptionPane.ERROR_MESSAGE);
-            }
+            runServerTask(
+                    () -> workoutList.removeWorkout(workout),
+                    () -> displayWorkouts(workoutList.getWorkoutsByDate()));
         }
     }
 
@@ -407,43 +392,115 @@ public class WorkoutLogsGUI extends JFrame {
     }
 
     /**
-     * Saves all workout logs to the JSON file and closes
-     * the application if saving is successful.
+     * Requests the server to save workouts and
+     * closes the GUI only if saving succeeds.
      */
     private void saveAndExit() {
 
-        if (workoutList.saveWorkoutItems()) {
-            dispose();
-        } else {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Could not save workout logs. Please try again.",
-                    "Saving Error",
-                    JOptionPane.ERROR_MESSAGE);
+        if (busy) {
+            return;
+        }
+
+        runServerTask(
+                () -> {
+                    if (!workoutList.saveWorkoutItems()) {
+                        throw new IllegalStateException(
+                                "Could not save workout logs. Please try again.");
+                    }
+                },
+                this::dispose);
+    }
+
+    /**
+     * Enables or disables buttons inside a container.
+     *
+     * @param container the container to inspect
+     * @param enabled   whether buttons should be enabled
+     */
+    private void setButtonsEnabled(Container container, boolean enabled) {
+
+        for (Component component : container.getComponents()) {
+            if (component instanceof JButton button) {
+                button.setEnabled(enabled);
+            }
+
+            if (component instanceof Container child) {
+                setButtonsEnabled(child, enabled);
+            }
         }
     }
 
     /**
-     * Retrieves the workout list from the server.
+     * Updates the GUI while a server request is running.
      *
-     * @param endpoint the REST endpoint to request
-     * @return true if refreshing succeeds, false otherwise
+     * @param isBusy true while a request is in progress
      */
-    private boolean refreshWorkouts(String endpoint) {
+    private void setBusy(boolean isBusy) {
 
-        try {
-            workoutList.refreshFromServer(endpoint);
-            return true;
+        busy = isBusy;
 
-        } catch (IllegalStateException e) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    e.getMessage(),
-                    "Server Error",
-                    JOptionPane.ERROR_MESSAGE);
+        setButtonsEnabled(getContentPane(), !isBusy);
 
-            return false;
+        setCursor(Cursor.getPredefinedCursor(
+                isBusy ? Cursor.WAIT_CURSOR : Cursor.DEFAULT_CURSOR));
+    }
+
+    /**
+     * Executes a server request without blocking the Swing interface.
+     *
+     * @param serverAction the HTTP operation to perform
+     * @param onSuccess    the GUI update after a successful request
+     */
+    private void runServerTask(Runnable serverAction, Runnable onSuccess) {
+
+        if (busy) {
+            return;
         }
+
+        setBusy(true);
+
+        SwingWorker<Void, Void> worker = new SwingWorker<>() {
+
+            @Override
+            protected Void doInBackground() {
+                serverAction.run();
+                return null;
+            }
+
+            @Override
+            protected void done() {
+
+                try {
+                    get();
+                    onSuccess.run();
+
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+
+                    JOptionPane.showMessageDialog(
+                            WorkoutLogsGUI.this,
+                            "The server request was interrupted.",
+                            "Server Error",
+                            JOptionPane.ERROR_MESSAGE);
+
+                } catch (ExecutionException e) {
+                    Throwable cause = e.getCause();
+
+                    JOptionPane.showMessageDialog(
+                            WorkoutLogsGUI.this,
+                            cause == null || cause.getMessage() == null
+                                    ? "An unexpected server error occurred."
+                                    : cause.getMessage(),
+                            "Server Error",
+                            JOptionPane.ERROR_MESSAGE);
+
+                } finally {
+                    setBusy(false);
+                }
+            }
+        };
+
+        worker.execute();
     }
 
 }
