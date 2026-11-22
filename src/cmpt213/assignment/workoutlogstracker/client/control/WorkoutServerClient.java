@@ -6,6 +6,8 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.HttpRequest.BodyPublishers;
+import java.nio.charset.StandardCharsets;
 
 /**
  * Handles HTTP communication between the workout tracker
@@ -53,4 +55,39 @@ public class WorkoutServerClient {
 
         return response.body();
     }
+
+    /**
+     * Sends a JSON POST request to the web server.
+     *
+     * @param endpoint the REST endpoint
+     * @param json     the JSON request body
+     * @return the response body from the server
+     * @throws IOException          if communication fails or the server
+     *                              returns an unsuccessful status
+     * @throws InterruptedException if the request is interrupted
+     */
+    public String post(String endpoint, String json)
+            throws IOException, InterruptedException {
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(BASE_URL + endpoint))
+                .header("Content-Type", "application/json")
+                .POST(BodyPublishers.ofString(
+                        json, StandardCharsets.UTF_8))
+                .build();
+
+        HttpResponse<String> response = httpClient.send(
+                request,
+                HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() != 201) {
+            throw new IOException(
+                    "Server returned HTTP status "
+                            + response.statusCode()
+                            + ": " + response.body());
+        }
+
+        return response.body();
+    }
+
 }

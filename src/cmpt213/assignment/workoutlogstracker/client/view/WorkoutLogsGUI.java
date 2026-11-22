@@ -311,26 +311,34 @@ public class WorkoutLogsGUI extends JFrame {
     }
 
     /**
-     * Opens the dialog and adds the created workout
-     * to the workout log collection.
+     * Opens the dialog and sends the created workout
+     * to the web server.
      */
     private void openAddWorkoutDialog() {
 
         AddWorkoutDialog dialog = new AddWorkoutDialog(this);
-
         dialog.setVisible(true);
 
         WorkoutLog workout = dialog.getCreatedWorkout();
 
         if (workout != null) {
-            workoutList.addWorkout(workout);
-            showAllWorkouts();
+            try {
+                workoutList.addWorkout(workout);
+                showAllWorkouts();
+
+            } catch (IllegalStateException e) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        e.getMessage(),
+                        "Server Error",
+                        JOptionPane.ERROR_MESSAGE);
+            }
         }
     }
 
     /**
-     * Removes a workout after receiving confirmation
-     * from the user.
+     * Requests confirmation before removing a workout
+     * from the web server.
      *
      * @param workout the workout to remove
      */
@@ -344,10 +352,17 @@ public class WorkoutLogsGUI extends JFrame {
                 JOptionPane.WARNING_MESSAGE);
 
         if (choice == JOptionPane.YES_OPTION) {
+            try {
+                workoutList.removeWorkout(workout);
+                showAllWorkouts();
 
-            workoutList.removeWorkout(workout);
-
-            showAllWorkouts();
+            } catch (IllegalStateException e) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        e.getMessage(),
+                        "Server Error",
+                        JOptionPane.ERROR_MESSAGE);
+            }
         }
     }
 

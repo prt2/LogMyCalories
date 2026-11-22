@@ -52,12 +52,41 @@ public class WorkoutLogList {
     }
 
     /**
-     * Adds a workout log to the collection.
+     * Sends a workout to the server and updates the local list.
      *
      * @param workout the workout to add
+     * @throws IllegalStateException if the server request fails
      */
     public void addWorkout(WorkoutLog workout) {
-        workouts.add(workout);
+
+        String endpoint;
+
+        if (workout instanceof AMRAPWorkoutLog) {
+            endpoint = "/addWorkoutLog/amrap";
+        } else if (workout instanceof NamedWorkoutLog) {
+            endpoint = "/addWorkoutLog/named";
+        } else if (workout instanceof YogaWorkoutLog) {
+            endpoint = "/addWorkoutLog/yoga";
+        } else {
+            throw new IllegalArgumentException(
+                    "Unsupported workout type.");
+        }
+
+        Gson gson = createGson();
+        String json = gson.toJson(workout, WorkoutLog.class);
+
+        try {
+            String response = serverClient.post(endpoint, json);
+            updateWorkoutsFromJson(response);
+
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(
+                    "Workout request was interrupted.", e);
+        } catch (IOException | JsonParseException e) {
+            throw new IllegalStateException(
+                    "Could not add workout to the server.", e);
+        }
     }
 
     /**
@@ -74,12 +103,39 @@ public class WorkoutLogList {
     }
 
     /**
-     * Removes the specified workout from the collection.
+     * Removes a workout through the web server.
      *
      * @param workout the workout to remove
+     * @throws IllegalStateException if the request fails
      */
     public void removeWorkout(WorkoutLog workout) {
-        workouts.remove(workout);
+
+        List<WorkoutLog> sortedWorkouts = getWorkoutsByDate();
+        int index = sortedWorkouts.indexOf(workout);
+
+        if (index < 0) {
+            throw new IllegalArgumentException(
+                    "Workout not found in the list.");
+        }
+
+        Gson gson = createGson();
+        String json = gson.toJson(
+                java.util.Map.of("index", index));
+
+        try {
+            String response = serverClient.post(
+                    "/removeWorkoutLog", json);
+
+            updateWorkoutsFromJson(response);
+
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(
+                    "Workout removal was interrupted.", e);
+        } catch (IOException | JsonParseException e) {
+            throw new IllegalStateException(
+                    "Could not remove workout from the server.", e);
+        }
     }
 
     /**
@@ -270,6 +326,30 @@ public class WorkoutLogList {
                 | DateTimeException e) {
             return false;
         }
+    }
+
+    /**
+     * Updates the local workout list using a JSON response
+     * received from the web server.
+     *
+     * @param json the JSON representation of the workout list
+     */
+    private void updateWorkoutsFromJson(String json) {
+
+        Gson gson = createGson();
+
+        Type workoutListType = new TypeToken<ArrayList<WorkoutLog>>() {
+        }.getType();
+
+        ArrayList<WorkoutLog> updatedWorkouts = gson.fromJson(json, workoutListType);
+
+        if (updatedWorkouts == null) {
+            throw new IllegalStateException(
+                    "Invalid workout list received from server.");
+        }
+
+        workouts.clear();
+        workouts.addAll(updatedWorkouts);
     }
 
 }
