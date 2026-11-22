@@ -3,7 +3,7 @@
 // Course: CMPT 213
 // Assignment: Assignment 4
 
-package cmpt213.assignment.workoutlogstracker.view;
+package cmpt213.assignment.workoutlogstracker.client.view;
 
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
@@ -26,8 +26,8 @@ import javax.swing.JOptionPane;
 import com.github.lgooddatepicker.components.DatePicker;
 import com.github.lgooddatepicker.components.DatePickerSettings;
 
-import cmpt213.assignment.workoutlogstracker.model.WorkoutLog;
-import cmpt213.assignment.workoutlogstracker.model.WorkoutLogFactory;
+import cmpt213.assignment.workoutlogstracker.client.model.WorkoutLog;
+import cmpt213.assignment.workoutlogstracker.client.model.WorkoutLogFactory;
 
 /**
  * Represents a dialog for entering information

@@ -3,7 +3,7 @@
 // Course: CMPT 213
 // Assignment: Assignment 4
 
-package cmpt213.assignment.workoutlogstracker.control;
+package cmpt213.assignment.workoutlogstracker.client.control;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -26,12 +26,14 @@ import com.google.gson.reflect.TypeToken;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 
-import cmpt213.assignment.workoutlogstracker.gson.extras.RuntimeTypeAdapterFactory;
+import cmpt213.assignment.workoutlogstracker.client.gson.extras.RuntimeTypeAdapterFactory;
 
-import cmpt213.assignment.workoutlogstracker.model.WorkoutLog;
-import cmpt213.assignment.workoutlogstracker.model.AMRAPWorkoutLog;
-import cmpt213.assignment.workoutlogstracker.model.NamedWorkoutLog;
-import cmpt213.assignment.workoutlogstracker.model.YogaWorkoutLog;
+import cmpt213.assignment.workoutlogstracker.client.model.WorkoutLog;
+import cmpt213.assignment.workoutlogstracker.client.model.AMRAPWorkoutLog;
+import cmpt213.assignment.workoutlogstracker.client.model.NamedWorkoutLog;
+import cmpt213.assignment.workoutlogstracker.client.model.YogaWorkoutLog;
+
+import java.io.IOException;
 
 /**
  * Manages a collection of workout logs and provides
@@ -40,6 +42,7 @@ import cmpt213.assignment.workoutlogstracker.model.YogaWorkoutLog;
 public class WorkoutLogList {
 
     private final ArrayList<WorkoutLog> workouts;
+    private final WorkoutServerClient serverClient = new WorkoutServerClient();
 
     /**
      * Creates an empty workout log list.
@@ -215,44 +218,42 @@ public class WorkoutLogList {
     }
 
     /**
-     * Saves the workout items to the JSON file.
+     * Requests the server to save the workout logs.
      *
-     * @return true if the list was saved successfully
+     * @return true if the server saved successfully,
+     *         false otherwise
      */
     public boolean saveWorkoutItems() {
-        Gson gson = createGson();
 
-        Type workoutListType = new TypeToken<ArrayList<WorkoutLog>>() {
-        }.getType();
-
-        try (FileWriter writer = new FileWriter("./list.json")) {
-            gson.toJson(workouts, workoutListType, writer);
+        try {
+            serverClient.get("/exit");
             return true;
-        } catch (IOException | JsonParseException e) {
+
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        } catch (IOException e) {
             return false;
         }
     }
 
     /**
-     * Loads workout items from the JSON file.
+     * Loads workout logs from the web server.
      *
-     * @return true if the list was loaded successfully or
-     *         the file does not exist, false otherwise
+     * @return true if the logs were loaded successfully,
+     *         false otherwise
      */
     public boolean loadWorkoutItems() {
-        File file = new File("./list.json");
 
-        if (!file.exists()) {
-            return true;
-        }
+        try {
+            String json = serverClient.get("/listAll");
 
-        Gson gson = createGson();
+            Gson gson = createGson();
 
-        Type workoutListType = new TypeToken<ArrayList<WorkoutLog>>() {
-        }.getType();
+            Type workoutListType = new TypeToken<ArrayList<WorkoutLog>>() {
+            }.getType();
 
-        try (FileReader reader = new FileReader(file)) {
-            ArrayList<WorkoutLog> loadedItems = gson.fromJson(reader, workoutListType);
+            ArrayList<WorkoutLog> loadedItems = gson.fromJson(json, workoutListType);
 
             workouts.clear();
 
@@ -261,7 +262,12 @@ public class WorkoutLogList {
             }
 
             return true;
-        } catch (IOException | JsonParseException | DateTimeException e) {
+
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        } catch (IOException | JsonParseException
+                | DateTimeException e) {
             return false;
         }
     }

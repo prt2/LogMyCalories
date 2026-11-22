@@ -3,7 +3,7 @@
 // Course: CMPT 213
 // Assignment: Assignment 4
 
-package cmpt213.assignment.workoutlogstracker.textui;
+package cmpt213.assignment.workoutlogstracker.client.textui;
 
 import java.time.DateTimeException;
 import java.time.Duration;
@@ -12,12 +12,12 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Scanner;
 
-import cmpt213.assignment.workoutlogstracker.control.WorkoutLogList;
-import cmpt213.assignment.workoutlogstracker.model.AMRAPWorkoutLog;
-import cmpt213.assignment.workoutlogstracker.model.NamedWorkoutLog;
-import cmpt213.assignment.workoutlogstracker.model.WorkoutLog;
-import cmpt213.assignment.workoutlogstracker.model.WorkoutLogFactory;
-import cmpt213.assignment.workoutlogstracker.model.YogaWorkoutLog;
+import cmpt213.assignment.workoutlogstracker.client.control.WorkoutLogList;
+import cmpt213.assignment.workoutlogstracker.client.model.AMRAPWorkoutLog;
+import cmpt213.assignment.workoutlogstracker.client.model.NamedWorkoutLog;
+import cmpt213.assignment.workoutlogstracker.client.model.WorkoutLog;
+import cmpt213.assignment.workoutlogstracker.client.model.WorkoutLogFactory;
+import cmpt213.assignment.workoutlogstracker.client.model.YogaWorkoutLog;
 
 /**
  * Represents the text-based menu for the workout logs tracker application.

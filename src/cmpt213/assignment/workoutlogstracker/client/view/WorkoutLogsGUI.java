@@ -3,7 +3,7 @@
 // Course: CMPT 213
 // Assignment: Assignment 4
 
-package cmpt213.assignment.workoutlogstracker.view;
+package cmpt213.assignment.workoutlogstracker.client.view;
 
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
@@ -16,7 +16,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 
-import cmpt213.assignment.workoutlogstracker.control.WorkoutLogList;
+import cmpt213.assignment.workoutlogstracker.client.control.WorkoutLogList;
 
 import java.awt.Component;
 import java.awt.Dimension;
@@ -26,11 +26,11 @@ import javax.swing.Box;
 import javax.swing.JOptionPane;
 import javax.swing.JTextArea;
 
-import cmpt213.assignment.workoutlogstracker.model.WorkoutLog;
+import cmpt213.assignment.workoutlogstracker.client.model.WorkoutLog;
 
-import cmpt213.assignment.workoutlogstracker.model.AMRAPWorkoutLog;
-import cmpt213.assignment.workoutlogstracker.model.NamedWorkoutLog;
-import cmpt213.assignment.workoutlogstracker.model.YogaWorkoutLog;
+import cmpt213.assignment.workoutlogstracker.client.model.AMRAPWorkoutLog;
+import cmpt213.assignment.workoutlogstracker.client.model.NamedWorkoutLog;
+import cmpt213.assignment.workoutlogstracker.client.model.YogaWorkoutLog;
 
 import java.util.stream.IntStream;
 

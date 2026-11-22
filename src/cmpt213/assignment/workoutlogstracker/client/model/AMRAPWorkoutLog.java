@@ -3,7 +3,7 @@
 // Course: CMPT 213
 // Assignment: Assignment 4
 
-package cmpt213.assignment.workoutlogstracker.model;
+package cmpt213.assignment.workoutlogstracker.client.model;
 
 import java.time.LocalDate;
 

@@ -3,11 +3,11 @@
 // Course: CMPT 213
 // Assignment: Assignment 4
 
-package cmpt213.assignment.workoutlogstracker;
+package cmpt213.assignment.workoutlogstracker.client;
 
 import javax.swing.SwingUtilities;
 
-import cmpt213.assignment.workoutlogstracker.view.WorkoutLogsGUI;
+import cmpt213.assignment.workoutlogstracker.client.view.WorkoutLogsGUI;
 
 /**
  * Entry point for the Workout Logs Tracker application.
