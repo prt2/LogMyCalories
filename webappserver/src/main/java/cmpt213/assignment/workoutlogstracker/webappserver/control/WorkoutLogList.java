@@ -30,6 +30,9 @@ import cmpt213.assignment.workoutlogstracker.webappserver.model.AMRAPWorkoutLog;
 import cmpt213.assignment.workoutlogstracker.webappserver.model.NamedWorkoutLog;
 import cmpt213.assignment.workoutlogstracker.webappserver.model.YogaWorkoutLog;
 
+import cmpt213.assignment.workoutlogstracker.webappserver.model.AMRAPWorkoutLog;
+import cmpt213.assignment.workoutlogstracker.webappserver.model.NamedWorkoutLog;
+import cmpt213.assignment.workoutlogstracker.webappserver.model.YogaWorkoutLog;
 
 /**
  * Manages the collection of workout logs stored on the server.
@@ -193,7 +196,6 @@ public class WorkoutLogList {
         }
     }
 
-
     /**
      * Removes a workout by its index in chronological order.
      *
@@ -206,6 +208,37 @@ public class WorkoutLogList {
         WorkoutLog removed = sorted.get(index);
         workouts.remove(removed);
         return removed;
+    }
+
+    /**
+     * Returns workouts of a specified type, sorted by date.
+     *
+     * @param type the workout subclass to filter by
+     * @return matching workouts in chronological order
+     */
+    public List<WorkoutLog> getWorkoutsByType(
+            Class<? extends WorkoutLog> type) {
+
+        return workouts.stream()
+                .filter(type::isInstance)
+                .sorted()
+                .toList();
+    }
+
+    /**
+     * Converts a list of workout logs into JSON while preserving
+     * the workout subtype information.
+     *
+     * @param workoutLogs the workout logs to serialize
+     * @return the workout logs represented as JSON
+     */
+    public String toJson(List<WorkoutLog> workoutLogs) {
+        Gson gson = createGson();
+
+        Type workoutListType = new TypeToken<List<WorkoutLog>>() {
+        }.getType();
+
+        return gson.toJson(workoutLogs, workoutListType);
     }
 
 }
