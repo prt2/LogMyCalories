@@ -9,9 +9,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -32,8 +29,6 @@ import cmpt213.assignment.workoutlogstracker.client.model.WorkoutLog;
 import cmpt213.assignment.workoutlogstracker.client.model.AMRAPWorkoutLog;
 import cmpt213.assignment.workoutlogstracker.client.model.NamedWorkoutLog;
 import cmpt213.assignment.workoutlogstracker.client.model.YogaWorkoutLog;
-
-import java.io.IOException;
 
 /**
  * Manages a collection of workout logs and provides
@@ -83,48 +78,89 @@ public class WorkoutLogList {
             Thread.currentThread().interrupt();
             throw new IllegalStateException(
                     "Workout request was interrupted.", e);
-        } catch (IOException | JsonParseException e) {
+        } catch (IOException | JsonParseException | DateTimeException e) {
             throw new IllegalStateException(
-                    "Could not add workout to the server.", e);
+                    "Could not add workout to the server: "
+                            + e.getMessage(),
+                    e);
         }
     }
 
     /**
-     * Removes a workout by its index in chronological order.
+     * Removes the selected workout through the server.
+     * Distinguishes identical workouts by their occurrence
+     * in chronological order.
      *
-     * @param index the zero-based index of the workout
-     * @return the removed workout
-     */
-    public WorkoutLog removeWorkout(int index) {
-        List<WorkoutLog> sorted = getWorkoutsByDate();
-        WorkoutLog removed = sorted.get(index);
-        workouts.remove(removed);
-        return removed;
-    }
-
-    /**
-     * Removes a workout through the web server.
-     *
-     * @param workout the workout to remove
-     * @throws IllegalStateException if the request fails
+     * @param workout the workout selected for removal
+     * @throws IllegalStateException if removal fails
      */
     public void removeWorkout(WorkoutLog workout) {
 
-        List<WorkoutLog> sortedWorkouts = getWorkoutsByDate();
-        int index = sortedWorkouts.indexOf(workout);
+        // Determine which occurrence was selected in the GUI.
+        int occurrence = 0;
+        boolean found = false;
 
-        if (index < 0) {
-            throw new IllegalArgumentException(
-                    "Workout not found in the list.");
+        for (WorkoutLog current : getWorkoutsByDate()) {
+
+            if (current == workout) {
+                found = true;
+                break;
+            }
+
+            if (sameWorkoutDetails(current, workout)) {
+                occurrence++;
+            }
         }
 
-        Gson gson = createGson();
-        String json = gson.toJson(
-                java.util.Map.of("index", index));
+        if (!found) {
+            throw new IllegalStateException(
+                    "Selected workout is no longer available.");
+        }
 
         try {
+            Gson gson = createGson();
+
+            String json = serverClient.get("/listAll");
+
+            Type listType = new TypeToken<List<WorkoutLog>>() {
+            }.getType();
+
+            List<WorkoutLog> allWorkouts = gson.fromJson(json, listType);
+
+            if (allWorkouts == null) {
+                throw new IllegalStateException(
+                        "Invalid workout list received from server.");
+            }
+
+            // Find the corresponding occurrence in the full server list.
+            int index = -1;
+            int matches = 0;
+
+            for (int i = 0; i < allWorkouts.size(); i++) {
+
+                WorkoutLog current = allWorkouts.get(i);
+
+                if (sameWorkoutDetails(current, workout)) {
+
+                    if (matches == occurrence) {
+                        index = i;
+                        break;
+                    }
+
+                    matches++;
+                }
+            }
+
+            if (index < 0) {
+                throw new IllegalStateException(
+                        "Workout not found on the server.");
+            }
+
+            String requestJson = gson.toJson(
+                    java.util.Map.of("index", index));
+
             String response = serverClient.post(
-                    "/removeWorkoutLog", json);
+                    "/removeWorkoutLog", requestJson);
 
             updateWorkoutsFromJson(response);
 
@@ -132,21 +168,14 @@ public class WorkoutLogList {
             Thread.currentThread().interrupt();
             throw new IllegalStateException(
                     "Workout removal was interrupted.", e);
-        } catch (IOException | JsonParseException e) {
-            throw new IllegalStateException(
-                    "Could not remove workout from the server.", e);
-        }
-    }
 
-    /**
-     * Returns workouts sorted by date, oldest first.
-     *
-     * @return a chronologically sorted list
-     */
-    public List<WorkoutLog> getWorkoutsByDate() {
-        return workouts.stream()
-                .sorted()
-                .toList();
+        } catch (IOException | JsonParseException
+                | DateTimeException e) {
+            throw new IllegalStateException(
+                    "Could not remove workout from the server: "
+                            + e.getMessage(),
+                    e);
+        }
     }
 
     /**
@@ -172,6 +201,17 @@ public class WorkoutLogList {
 
         return workouts.stream()
                 .filter(type::isInstance)
+                .sorted()
+                .toList();
+    }
+
+    /**
+     * Returns all workout logs sorted by date, oldest first.
+     *
+     * @return the workouts sorted chronologically
+     */
+    public List<WorkoutLog> getWorkoutsByDate() {
+        return workouts.stream()
                 .sorted()
                 .toList();
     }
@@ -294,36 +334,17 @@ public class WorkoutLogList {
     }
 
     /**
-     * Loads workout logs from the web server.
+     * Loads all workout logs from the web server.
      *
-     * @return true if the logs were loaded successfully,
-     *         false otherwise
+     * @return true if loading succeeds, false otherwise
      */
     public boolean loadWorkoutItems() {
 
         try {
-            String json = serverClient.get("/listAll");
-
-            Gson gson = createGson();
-
-            Type workoutListType = new TypeToken<ArrayList<WorkoutLog>>() {
-            }.getType();
-
-            ArrayList<WorkoutLog> loadedItems = gson.fromJson(json, workoutListType);
-
-            workouts.clear();
-
-            if (loadedItems != null) {
-                workouts.addAll(loadedItems);
-            }
-
+            refreshFromServer("/listAll");
             return true;
 
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return false;
-        } catch (IOException | JsonParseException
-                | DateTimeException e) {
+        } catch (IllegalStateException e) {
             return false;
         }
     }
@@ -350,6 +371,44 @@ public class WorkoutLogList {
 
         workouts.clear();
         workouts.addAll(updatedWorkouts);
+    }
+
+    /**
+     * Retrieves workout logs from the specified server endpoint
+     * and updates the local workout collection.
+     *
+     * @param endpoint the REST endpoint to request
+     * @throws IllegalStateException if the request or parsing fails
+     */
+    public void refreshFromServer(String endpoint) {
+
+        try {
+            String json = serverClient.get(endpoint);
+            updateWorkoutsFromJson(json);
+
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(
+                    "Server request was interrupted.", e);
+        } catch (IOException | JsonParseException
+                | DateTimeException e) {
+            throw new IllegalStateException(
+                    "Could not retrieve workouts from the server: "
+                            + e.getMessage(),
+                    e);
+        }
+    }
+
+    /**
+     * Checks whether two workouts have identical information.
+     *
+     * @param first  the first workout
+     * @param second the second workout
+     * @return true if their types and details match
+     */
+    private boolean sameWorkoutDetails(WorkoutLog first, WorkoutLog second) {
+        return first.getClass() == second.getClass()
+                && first.toString().equals(second.toString());
     }
 
 }

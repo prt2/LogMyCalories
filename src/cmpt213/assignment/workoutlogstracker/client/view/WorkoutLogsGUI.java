@@ -251,7 +251,10 @@ public class WorkoutLogsGUI extends JFrame {
      * Displays all workout logs in chronological order.
      */
     private void showAllWorkouts() {
-        displayWorkouts(workoutList.getWorkoutsByDate());
+
+        if (refreshWorkouts("/listAll")) {
+            displayWorkouts(workoutList.getWorkoutsByDate());
+        }
     }
 
     /**
@@ -262,7 +265,22 @@ public class WorkoutLogsGUI extends JFrame {
     private void showWorkoutsByType(
             Class<? extends WorkoutLog> type) {
 
-        displayWorkouts(workoutList.getWorkoutsByType(type));
+        String endpoint;
+
+        if (type == AMRAPWorkoutLog.class) {
+            endpoint = "/listAllItemsOfAMRAP";
+        } else if (type == NamedWorkoutLog.class) {
+            endpoint = "/listAllItemsOfNamed";
+        } else if (type == YogaWorkoutLog.class) {
+            endpoint = "/listAllItemsOfYoga";
+        } else {
+            throw new IllegalArgumentException(
+                    "Unsupported workout type.");
+        }
+
+        if (refreshWorkouts(endpoint)) {
+            displayWorkouts(workoutList.getWorkoutsByType(type));
+        }
     }
 
     /**
@@ -270,14 +288,21 @@ public class WorkoutLogsGUI extends JFrame {
      * from lowest to highest.
      */
     private void showWorkoutsByCalories() {
-        displayWorkouts(workoutList.getWorkoutsByCalories());
+
+        if (refreshWorkouts("/listItemsByCaloriesBurned")) {
+            displayWorkouts(workoutList.getWorkoutsByCalories());
+        }
     }
 
     /**
-     * Displays a summary of total calories burned and the
-     * workouts with the lowest and highest calories burned.
+     * Displays a summary of total calories burned and
+     * the workouts with the lowest and highest calories.
      */
     private void showCaloriesSummary() {
+
+        if (!refreshWorkouts("/showCaloriesSummary")) {
+            return;
+        }
 
         if (workoutList.isEmpty()) {
             displayWorkouts(List.of());
@@ -395,6 +420,29 @@ public class WorkoutLogsGUI extends JFrame {
                     "Could not save workout logs. Please try again.",
                     "Saving Error",
                     JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    /**
+     * Retrieves the workout list from the server.
+     *
+     * @param endpoint the REST endpoint to request
+     * @return true if refreshing succeeds, false otherwise
+     */
+    private boolean refreshWorkouts(String endpoint) {
+
+        try {
+            workoutList.refreshFromServer(endpoint);
+            return true;
+
+        } catch (IllegalStateException e) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    e.getMessage(),
+                    "Server Error",
+                    JOptionPane.ERROR_MESSAGE);
+
+            return false;
         }
     }
 

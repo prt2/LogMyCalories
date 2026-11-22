@@ -9,6 +9,8 @@ import java.net.http.HttpResponse;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.nio.charset.StandardCharsets;
 
+import java.time.Duration;
+
 /**
  * Handles HTTP communication between the workout tracker
  * client and the Spring Boot web server.
@@ -20,10 +22,12 @@ public class WorkoutServerClient {
     private final HttpClient httpClient;
 
     /**
-     * Creates a client for communicating with the server.
+     * Creates an HTTP client with a connection timeout.
      */
     public WorkoutServerClient() {
-        httpClient = HttpClient.newHttpClient();
+        httpClient = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(3))
+                .build();
     }
 
     /**
@@ -40,6 +44,7 @@ public class WorkoutServerClient {
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(BASE_URL + endpoint))
+                .timeout(Duration.ofSeconds(5))
                 .GET()
                 .build();
 
@@ -71,6 +76,7 @@ public class WorkoutServerClient {
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(BASE_URL + endpoint))
+                .timeout(Duration.ofSeconds(5))
                 .header("Content-Type", "application/json")
                 .POST(BodyPublishers.ofString(
                         json, StandardCharsets.UTF_8))
