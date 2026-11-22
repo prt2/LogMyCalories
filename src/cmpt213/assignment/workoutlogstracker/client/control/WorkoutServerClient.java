@@ -1,3 +1,7 @@
+// Name: Pal Rohit Tilva
+// Student ID: 301578957
+// Course: CMPT 213
+// Assignment: Assignment 4
 
 package cmpt213.assignment.workoutlogstracker.client.control;
 

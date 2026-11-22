@@ -1,3 +1,7 @@
+// Name: Pal Rohit Tilva
+// Student ID: 301578957
+// Course: CMPT 213
+// Assignment: Assignment 4
 
 package cmpt213.assignment.workoutlogstracker.webappserver.controllers;
 
@@ -221,9 +225,7 @@ public class WorkoutLogController {
      *
      * @return workout logs in JSON format
      */
-    @GetMapping(
-            value = "/listItemsByCaloriesBurned",
-            produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/listItemsByCaloriesBurned", produces = MediaType.APPLICATION_JSON_VALUE)
     public String listItemsByCaloriesBurned() {
         return workoutList.toJson(workoutList.getWorkoutsByDate());
     }
@@ -233,9 +235,7 @@ public class WorkoutLogController {
      *
      * @return workout logs in JSON format
      */
-    @GetMapping(
-            value = "/showCaloriesSummary",
-            produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/showCaloriesSummary", produces = MediaType.APPLICATION_JSON_VALUE)
     public String showCaloriesSummary() {
         return workoutList.toJson(workoutList.getWorkoutsByDate());
     }
@@ -245,9 +245,7 @@ public class WorkoutLogController {
      *
      * @return AMRAP workout logs
      */
-    @GetMapping(
-            value = "/listAllItemsOfAMRAP",
-            produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/listAllItemsOfAMRAP", produces = MediaType.APPLICATION_JSON_VALUE)
     public String listAMRAP() {
         return workoutList.toJson(
                 workoutList.getWorkoutsByType(AMRAPWorkoutLog.class));
@@ -258,9 +256,7 @@ public class WorkoutLogController {
      *
      * @return Named workout logs
      */
-    @GetMapping(
-            value = "/listAllItemsOfNamed",
-            produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/listAllItemsOfNamed", produces = MediaType.APPLICATION_JSON_VALUE)
     public String listNamed() {
         return workoutList.toJson(
                 workoutList.getWorkoutsByType(NamedWorkoutLog.class));
@@ -271,9 +267,7 @@ public class WorkoutLogController {
      *
      * @return Yoga workout logs
      */
-    @GetMapping(
-            value = "/listAllItemsOfYoga",
-            produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/listAllItemsOfYoga", produces = MediaType.APPLICATION_JSON_VALUE)
     public String listYoga() {
         return workoutList.toJson(
                 workoutList.getWorkoutsByType(YogaWorkoutLog.class));
@@ -302,7 +296,7 @@ public class WorkoutLogController {
      * @param date the workout date as a string
      * @return the parsed workout date
      * @throws IllegalArgumentException if the date is missing
-     * @throws DateTimeException if the date format is invalid
+     * @throws DateTimeException        if the date format is invalid
      */
     private LocalDate parseWorkoutDate(String date) {
 
