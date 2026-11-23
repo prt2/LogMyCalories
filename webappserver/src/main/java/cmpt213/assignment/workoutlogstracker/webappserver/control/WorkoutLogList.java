@@ -105,7 +105,8 @@ public class WorkoutLogList {
      * @return the configured Gson object
      */
     private Gson createGson() {
-        RuntimeTypeAdapterFactory<WorkoutLog> typeAdapter = RuntimeTypeAdapterFactory.of(WorkoutLog.class, "type")
+        RuntimeTypeAdapterFactory<WorkoutLog> typeAdapter = RuntimeTypeAdapterFactory
+                .of(WorkoutLog.class, "type")
                 .registerSubtype(AMRAPWorkoutLog.class, "AMRAP")
                 .registerSubtype(NamedWorkoutLog.class, "Named")
                 .registerSubtype(YogaWorkoutLog.class, "Yoga");

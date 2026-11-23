@@ -180,7 +180,8 @@ public final class RuntimeTypeAdapterFactory<T> implements TypeAdapterFactory {
     private final boolean maintainType;
     private boolean recognizeSubtypes;
 
-    private RuntimeTypeAdapterFactory(Class<?> baseType, String typeFieldName, boolean maintainType) {
+    private RuntimeTypeAdapterFactory(Class<?> baseType,
+            String typeFieldName, boolean maintainType) {
         if (typeFieldName == null || baseType == null) {
             throw new NullPointerException();
         }
@@ -272,7 +273,9 @@ public final class RuntimeTypeAdapterFactory<T> implements TypeAdapterFactory {
             return null;
         }
         Class<?> rawType = type.getRawType();
-        boolean handle = recognizeSubtypes ? baseType.isAssignableFrom(rawType) : baseType.equals(rawType);
+        boolean handle = recognizeSubtypes
+                ? baseType.isAssignableFrom(rawType)
+                : baseType.equals(rawType);
         if (!handle) {
             return null;
         }
@@ -281,7 +284,8 @@ public final class RuntimeTypeAdapterFactory<T> implements TypeAdapterFactory {
         Map<String, TypeAdapter<?>> labelToDelegate = new LinkedHashMap<>();
         Map<Class<?>, TypeAdapter<?>> subtypeToDelegate = new LinkedHashMap<>();
         for (Map.Entry<String, Class<?>> entry : labelToSubtype.entrySet()) {
-            TypeAdapter<?> delegate = gson.getDelegateAdapter(this, TypeToken.get(entry.getValue()));
+            TypeAdapter<?> delegate = gson.getDelegateAdapter(this,
+                    TypeToken.get(entry.getValue()));
             labelToDelegate.put(entry.getKey(), delegate);
             subtypeToDelegate.put(entry.getValue(), delegate);
         }
@@ -326,7 +330,8 @@ public final class RuntimeTypeAdapterFactory<T> implements TypeAdapterFactory {
                 TypeAdapter<R> delegate = (TypeAdapter<R>) subtypeToDelegate.get(srcType);
                 if (delegate == null) {
                     throw new JsonParseException(
-                            "cannot serialize " + srcType.getName() + "; did you forget to register a subtype?");
+                            "cannot serialize " + srcType.getName()
+                                    + "; did you forget to register a subtype?");
                 }
                 JsonObject jsonObject = delegate.toJsonTree(value).getAsJsonObject();
 
